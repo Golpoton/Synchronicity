@@ -3,7 +3,9 @@ package com.example.synchronicity.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -21,7 +24,9 @@ import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderCopy
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PauseCircleOutline
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -34,6 +39,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.example.synchronicity.data.model.FolderMapping
 import com.example.synchronicity.data.model.SyncResultStatus
 import com.example.synchronicity.data.model.ThemeMode
+import com.example.synchronicity.sync.NotificationHelper
 import com.example.synchronicity.ui.MainUiState
 import com.example.synchronicity.ui.theme.SuccessGreenDark
 import com.example.synchronicity.ui.theme.SuccessGreenLight
@@ -64,6 +71,8 @@ import java.util.Date
 fun HomeScreen(
     uiState: MainUiState,
     onSyncNow: () -> Unit,
+    onPauseSync: () -> Unit,
+    onResumeSync: () -> Unit,
     onOpenSettings: () -> Unit,
     onRequestStoragePermission: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
@@ -86,129 +95,182 @@ fun HomeScreen(
     val isAppConfigured = settings.smbConfig.host.isNotBlank() && hasValidMapping
     val permissionsReady = env.hasStoragePermission && env.hasNotificationPermission
 
-    LazyColumn(
+    Box(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentAlignment = Alignment.TopCenter
     ) {
-        if (!env.hasStoragePermission || !env.hasNotificationPermission) {
-            item {
-                PermissionBannerCard(
-                    hasStorage = env.hasStoragePermission,
-                    hasNotifications = env.hasNotificationPermission,
-                    onGrantStorage = onRequestStoragePermission,
-                    onGrantNotifications = onRequestNotificationPermission
-                )
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = 720.dp)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            if (!env.hasStoragePermission || !env.hasNotificationPermission) {
+                item {
+                    PermissionBannerCard(
+                        hasStorage = env.hasStoragePermission,
+                        hasNotifications = env.hasNotificationPermission,
+                        onGrantStorage = onRequestStoragePermission,
+                        onGrantNotifications = onRequestNotificationPermission
+                    )
+                }
             }
-        }
 
-        // Clean Status & Last Sync Hero Card
-        item {
-            ElevatedCard(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.elevatedCardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+            // Clean Status & Last Sync Hero Card
+            item {
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                    )
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        OverallStatusBadge(
-                            isRunning = progress.isRunning,
-                            isConfigured = isAppConfigured,
-                            permissionsReady = permissionsReady,
-                            lastStatus = settings.lastSyncStatus,
-                            okColor = okColor,
-                            warnColor = warnColor
-                        )
-
-                        NetworkBadge(
-                            isOnWifi = env.isOnWifi,
-                            ssid = env.currentWifiSsid
-                        )
-                    }
-
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = "Poslední úspěšná synchronizace",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = if (settings.lastSuccessfulSyncTimestampMs > 0L) {
-                                formatTimestamp(settings.lastSuccessfulSyncTimestampMs)
-                            } else {
-                                "Zatím neproběhla"
-                            },
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    if (settings.lastSyncMessage.isNotBlank()) {
-                        StatusMessageRow(
-                            status = settings.lastSyncStatus,
-                            message = settings.lastSyncMessage,
-                            okColor = okColor,
-                            warnColor = warnColor
-                        )
-                    }
-
-                    AnimatedVisibility(visible = progress.isRunning) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = progress.phaseText,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
+                            OverallStatusBadge(
+                                isRunning = progress.isRunning,
+                                isPaused = settings.isSyncPaused,
+                                isConfigured = isAppConfigured,
+                                permissionsReady = permissionsReady,
+                                lastStatus = settings.lastSyncStatus,
+                                okColor = okColor,
+                                warnColor = warnColor
                             )
-                            if (progress.currentFile.isNotBlank()) {
+
+                            NetworkBadge(
+                                isOnWifi = env.isOnWifi,
+                                ssid = env.currentWifiSsid
+                            )
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "Poslední úspěšná synchronizace",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = if (settings.lastSuccessfulSyncTimestampMs > 0L) {
+                                    formatTimestamp(settings.lastSuccessfulSyncTimestampMs)
+                                } else {
+                                    "Zatím neproběhla"
+                                },
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        // Hide previous run status messages (such as "Synchronizace pozastavena...") while syncing
+                        if (!progress.isRunning && settings.lastSyncMessage.isNotBlank()) {
+                            StatusMessageRow(
+                                status = settings.lastSyncStatus,
+                                message = settings.lastSyncMessage,
+                                okColor = okColor,
+                                warnColor = warnColor
+                            )
+                        }
+
+                        AnimatedVisibility(visible = progress.isRunning) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 Text(
-                                    text = progress.currentFile,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    text = progress.phaseText,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
-                            }
-                            if (progress.totalCount > 0) {
-                                LinearProgressIndicator(
-                                    progress = {
-                                        (progress.processedCount.toFloat() / progress.totalCount.toFloat())
-                                            .coerceIn(0f, 1f)
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
+                                if (progress.currentFile.isNotBlank()) {
+                                    Text(
+                                        text = progress.currentFile,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                val remainingSummary = formatRemainingSummary(
+                                    photos = progress.remainingPhotos,
+                                    videos = progress.remainingVideos,
+                                    others = progress.remainingOtherFiles
                                 )
-                            } else {
-                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                if (remainingSummary != null) {
+                                    val etaLabel = progress.estimatedRemainingMs
+                                        ?.let { NotificationHelper.formatDuration(it) }
+                                        ?: "počítám…"
+                                    Text(
+                                        text = "Zbývá: $remainingSummary • Odhad: $etaLabel",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                if (progress.totalCount > 0) {
+                                    LinearProgressIndicator(
+                                        progress = {
+                                            (progress.processedCount.toFloat() / progress.totalCount.toFloat())
+                                                .coerceIn(0f, 1f)
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                } else {
+                                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                }
                             }
                         }
-                    }
 
-                    Button(
-                        onClick = onSyncNow,
-                        enabled = !progress.isRunning && isAppConfigured && env.hasStoragePermission,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Sync,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(if (progress.isRunning) "Synchronizuji…" else "Synchronizovat nyní")
+                    if (progress.isRunning) {
+                        OutlinedButton(
+                            onClick = onPauseSync,
+                            enabled = !progress.isPauseRequested,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Pause,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(if (progress.isPauseRequested) "Pozastavuji…" else "Pozastavit synchronizaci")
+                        }
+                    } else if (settings.isSyncPaused) {
+                        Button(
+                            onClick = onResumeSync,
+                            enabled = isAppConfigured && env.hasStoragePermission,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PlayArrow,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Obnovit synchronizaci")
+                        }
+                    } else {
+                        Button(
+                            onClick = onSyncNow,
+                            enabled = isAppConfigured && env.hasStoragePermission,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Sync,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Synchronizovat nyní")
+                        }
                     }
                 }
             }
@@ -296,13 +358,15 @@ fun HomeScreen(
                 )
             }
         }
+        }
     }
 }
 
-/** Displays a high-level status badge (Running / OK / Missing permission / Error). */
+/** Displays a high-level status badge (Running / Paused / OK / Missing permission / Error). */
 @Composable
 private fun OverallStatusBadge(
     isRunning: Boolean,
+    isPaused: Boolean,
     isConfigured: Boolean,
     permissionsReady: Boolean,
     lastStatus: SyncResultStatus,
@@ -311,6 +375,7 @@ private fun OverallStatusBadge(
 ) {
     val (icon, label, color) = when {
         isRunning -> Triple(Icons.Rounded.Sync, "Synchronizace běží", MaterialTheme.colorScheme.primary)
+        isPaused -> Triple(Icons.Rounded.PauseCircleOutline, "Pozastaveno", warnColor)
         !permissionsReady -> Triple(Icons.Rounded.WarningAmber, "Chybí oprávnění", MaterialTheme.colorScheme.error)
         !isConfigured -> Triple(Icons.Rounded.WarningAmber, "Vyžaduje nastavení", warnColor)
         lastStatus == SyncResultStatus.ERROR -> Triple(Icons.Rounded.ErrorOutline, "Poslední pokus selhal", MaterialTheme.colorScheme.error)
@@ -442,6 +507,7 @@ private fun StatusMessageRow(
 ) {
     val icon = when (status) {
         SyncResultStatus.SUCCESS -> Icons.Rounded.CheckCircle
+        SyncResultStatus.PAUSED -> Icons.Rounded.PauseCircleOutline
         SyncResultStatus.ERROR -> Icons.Rounded.ErrorOutline
         else -> Icons.Rounded.WarningAmber
     }
@@ -587,45 +653,80 @@ private fun formatTimestamp(timestampMs: Long): String {
         .format(Date(timestampMs))
 }
 
+/** Formats remaining photo/video/other file counts into natural Czech wording. */
+private fun formatRemainingSummary(photos: Int, videos: Int, others: Int): String? {
+    val parts = buildList {
+        if (photos > 0) {
+            val unit = when (photos) {
+                1 -> "fotka"
+                in 2..4 -> "fotky"
+                else -> "fotek"
+            }
+            add("$photos $unit")
+        }
+        if (videos > 0) {
+            val unit = when (videos) {
+                1 -> "video"
+                in 2..4 -> "videa"
+                else -> "videí"
+            }
+            add("$videos $unit")
+        }
+        if (others > 0) {
+            val unit = when (others) {
+                1 -> "soubor"
+                in 2..4 -> "soubory"
+                else -> "souborů"
+            }
+            add("$others $unit")
+        }
+    }
+    return if (parts.isEmpty()) null else parts.joinToString(", ")
+}
+
 @androidx.compose.ui.tooling.preview.Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {
     com.example.synchronicity.ui.theme.SynchronicityTheme(themeMode = ThemeMode.LIGHT) {
-        HomeScreen(
-            uiState = MainUiState(
-                settings = com.example.synchronicity.data.model.AppSettings(
-                    smbConfig = com.example.synchronicity.data.model.SmbConfig(
-                        host = "192.168.0.45",
-                        shareName = "Server_HQ"
-                    ),
-                    folderMappings = listOf(
-                        FolderMapping(
-                            localPath = "/storage/emulated/0/Documents/Test synchronizace",
-                            remoteShareName = "Server_HQ",
-                            remoteRelativePath = "Fotky_mobil"
+        Surface(color = MaterialTheme.colorScheme.background) {
+            HomeScreen(
+                uiState = MainUiState(
+                    settings = com.example.synchronicity.data.model.AppSettings(
+                        smbConfig = com.example.synchronicity.data.model.SmbConfig(
+                            host = "192.168.0.45",
+                            shareName = "Server_HQ"
                         ),
-                        FolderMapping(
-                            localPath = "/storage/9016-4EF8/DCIM/Camera",
-                            remoteShareName = "Disk2",
-                            remoteRelativePath = "Fotky_SD"
-                        )
+                        folderMappings = listOf(
+                            FolderMapping(
+                                localPath = "/storage/emulated/0/Documents/Test synchronizace",
+                                remoteShareName = "Server_HQ",
+                                remoteRelativePath = "Fotky_mobil"
+                            ),
+                            FolderMapping(
+                                localPath = "/storage/9016-4EF8/DCIM/Camera",
+                                remoteShareName = "Disk2",
+                                remoteRelativePath = "Fotky_SD"
+                            )
+                        ),
+                        lastSuccessfulSyncTimestampMs = 1_795_788_000_000L,
+                        lastSyncStatus = SyncResultStatus.SUCCESS,
+                        lastSyncMessage = "Nahráno 42 souborů (23,3 MB)."
                     ),
-                    lastSuccessfulSyncTimestampMs = 1_795_788_000_000L,
-                    lastSyncStatus = SyncResultStatus.SUCCESS,
-                    lastSyncMessage = "Nahráno 42 souborů (23,3 MB)."
+                    environment = com.example.synchronicity.ui.EnvironmentStatus(
+                        hasStoragePermission = true,
+                        hasNotificationPermission = true,
+                        isOnWifi = true,
+                        currentWifiSsid = "TP-Link_F3AB"
+                    )
                 ),
-                environment = com.example.synchronicity.ui.EnvironmentStatus(
-                    hasStoragePermission = true,
-                    hasNotificationPermission = true,
-                    isOnWifi = true,
-                    currentWifiSsid = "TP-Link_F3AB"
-                )
-            ),
-            onSyncNow = {},
-            onOpenSettings = {},
-            onRequestStoragePermission = {},
-            onRequestNotificationPermission = {}
-        )
+                onSyncNow = {},
+                onPauseSync = {},
+                onResumeSync = {},
+                onOpenSettings = {},
+                onRequestStoragePermission = {},
+                onRequestNotificationPermission = {}
+            )
+        }
     }
 }
 
@@ -633,37 +734,41 @@ private fun HomeScreenPreview() {
 @Composable
 private fun HomeScreenDarkPreview() {
     com.example.synchronicity.ui.theme.SynchronicityTheme(themeMode = ThemeMode.DARK) {
-        HomeScreen(
-            uiState = MainUiState(
-                settings = com.example.synchronicity.data.model.AppSettings(
-                    smbConfig = com.example.synchronicity.data.model.SmbConfig(
-                        host = "192.168.0.45",
-                        shareName = "Server_HQ"
+        Surface(color = MaterialTheme.colorScheme.background) {
+            HomeScreen(
+                uiState = MainUiState(
+                    settings = com.example.synchronicity.data.model.AppSettings(
+                        smbConfig = com.example.synchronicity.data.model.SmbConfig(
+                            host = "192.168.0.45",
+                            shareName = "Server_HQ"
+                        ),
+                        folderMappings = listOf(
+                            FolderMapping(
+                                localPath = "/storage/emulated/0/Documents/Test synchronizace",
+                                remoteShareName = "Server_HQ",
+                                remoteRelativePath = "Fotky_mobil"
+                            )
+                        ),
+                        lastSuccessfulSyncTimestampMs = 1_795_788_000_000L,
+                        lastSyncStatus = SyncResultStatus.SUCCESS,
+                        lastSyncMessage = "Nahráno 42 souborů (23,3 MB).",
+                        themeMode = ThemeMode.DARK
                     ),
-                    folderMappings = listOf(
-                        FolderMapping(
-                            localPath = "/storage/emulated/0/Documents/Test synchronizace",
-                            remoteShareName = "Server_HQ",
-                            remoteRelativePath = "Fotky_mobil"
-                        )
-                    ),
-                    lastSuccessfulSyncTimestampMs = 1_795_788_000_000L,
-                    lastSyncStatus = SyncResultStatus.SUCCESS,
-                    lastSyncMessage = "Nahráno 42 souborů (23,3 MB).",
-                    themeMode = ThemeMode.DARK
+                    environment = com.example.synchronicity.ui.EnvironmentStatus(
+                        hasStoragePermission = true,
+                        hasNotificationPermission = true,
+                        isOnWifi = true,
+                        currentWifiSsid = "TP-Link_F3AB"
+                    )
                 ),
-                environment = com.example.synchronicity.ui.EnvironmentStatus(
-                    hasStoragePermission = true,
-                    hasNotificationPermission = true,
-                    isOnWifi = true,
-                    currentWifiSsid = "TP-Link_F3AB"
-                )
-            ),
-            onSyncNow = {},
-            onOpenSettings = {},
-            onRequestStoragePermission = {},
-            onRequestNotificationPermission = {}
-        )
+                onSyncNow = {},
+                onPauseSync = {},
+                onResumeSync = {},
+                onOpenSettings = {},
+                onRequestStoragePermission = {},
+                onRequestNotificationPermission = {}
+            )
+        }
     }
 }
 

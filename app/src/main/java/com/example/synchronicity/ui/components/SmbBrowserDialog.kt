@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CreateNewFolder
@@ -34,6 +37,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.example.synchronicity.sync.NotificationHelper
 import com.example.synchronicity.ui.SmbBrowserState
@@ -61,6 +66,10 @@ fun SmbBrowserDialog(
         else -> "\\\\$serverHost\\${browserState.currentShare}\\${browserState.currentPath.replace('/', '\\')}"
     }
 
+    val density = LocalDensity.current
+    val windowHeightDp = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val maxListHeight = if (windowHeightDp > 0.dp && windowHeightDp < 500.dp) 140.dp else 260.dp
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -81,7 +90,11 @@ fun SmbBrowserDialog(
             }
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
@@ -179,7 +192,7 @@ fun SmbBrowserDialog(
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(270.dp)
+                                    .heightIn(min = 100.dp, max = maxListHeight)
                             ) {
                                 items(browserState.shares, key = { it.name }) { share ->
                                     ListItem(
@@ -218,7 +231,7 @@ fun SmbBrowserDialog(
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(270.dp)
+                                .heightIn(min = 100.dp, max = maxListHeight)
                         ) {
                             items(
                                 items = browserState.entries,

@@ -52,7 +52,7 @@ val TertiaryContainerLight = Color(0xFFECEFF4)
 val OnTertiaryContainerLight = Color(0xFF000000)
 
 /** Main screen background behind cards and lists in light mode. */
-val BackgroundLight = Color(0xFFF3F5F8)
+val BackgroundLight = Color(0xFFCCDEDE)
 
 /** Top app bar, bottom navigation bar, and default Surface background in light mode. */
 val SurfaceLight = Color(0xFFF3F5F8)

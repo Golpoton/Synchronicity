@@ -22,8 +22,7 @@ class SyncWorker(
         val isManual = inputData.getBoolean(KEY_IS_MANUAL, false)
         val isMediaTrigger = inputData.getBoolean(KEY_IS_MEDIA_TRIGGER, false)
 
-        // Promote manual sync runs to a foreground dataSync service so Android doesn't throttle them
-        if (isManual) {
+        suspend fun promoteToForeground() {
             runCatching {
                 setForeground(
                     ForegroundInfo(
@@ -35,12 +34,26 @@ class SyncWorker(
             }
         }
 
-        val status = app.container.syncEngine.runSync(isManual = isManual)
+        // Promote manual sync runs immediately to a foreground dataSync service
+        if (isManual) {
+            promoteToForeground()
+        }
 
-        // Re-arm the MediaStore ContentUri trigger for the next new photo/video
-        if (isMediaTrigger) {
+        val status = app.container.syncEngine.runSync(
+            isManual = isManual,
+            onTransferStarted = {
+                // Also promote scheduled/media-triggered backups when files actually need transferring
+                // so Android will not kill long-running backups after ~10 minutes.
+                if (!isManual) {
+                    promoteToForeground()
+                }
+            }
+        )
+
+        // Re-arm the MediaStore ContentUri trigger for the next new photo/video (unless paused)
+        if (isMediaTrigger && status != SyncResultStatus.PAUSED) {
             val settings = app.container.settingsRepository.getCurrentSettings()
-            if (settings.frequencyMode == SyncFrequencyMode.ON_NEW_FILE_DELAYED) {
+            if (!settings.isSyncPaused && settings.frequencyMode == SyncFrequencyMode.ON_NEW_FILE_DELAYED) {
                 app.container.syncScheduler.scheduleMediaTriggerOnly(settings.immediateDelayMinutes)
             }
         }

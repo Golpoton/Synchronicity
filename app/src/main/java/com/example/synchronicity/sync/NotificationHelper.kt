@@ -45,16 +45,50 @@ class NotificationHelper(private val context: Context) {
     }
 
     /** Builds an ongoing notification required when WorkManager runs in expedited/foreground mode. */
-    fun buildForegroundNotification(message: String = "Probíhá zálohování souborů na SMB server…"): Notification {
+    fun buildForegroundNotification(
+        message: String = "Probíhá zálohování souborů na SMB server…",
+        processed: Int = 0,
+        total: Int = 0
+    ): Notification {
         ensureChannels()
-        return NotificationCompat.Builder(context, CHANNEL_SYNC_PROGRESS)
+        val title = if (total > 0) "Synchronicity ($processed/$total)" else "Synchronicity"
+        val builder = NotificationCompat.Builder(context, CHANNEL_SYNC_PROGRESS)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Synchronicity")
+            .setContentTitle(title)
             .setContentText(message)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(createMainPendingIntent())
-            .build()
+            .addAction(
+                android.R.drawable.ic_media_pause,
+                "Pozastavit",
+                createPausePendingIntent()
+            )
+
+        if (total > 0) {
+            builder.setProgress(total, processed.coerceIn(0, total), false)
+        } else {
+            builder.setProgress(0, 0, true)
+        }
+        return builder.build()
+    }
+
+    /** Updates the ongoing foreground progress notification if notification permission is granted. */
+    fun updateForegroundProgress(processed: Int, total: Int, currentFile: String) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val text = if (currentFile.isNotBlank()) currentFile else "Probíhá zálohování souborů…"
+        val notification = buildForegroundNotification(
+            message = text,
+            processed = processed,
+            total = total
+        )
+        runCatching {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_FOREGROUND, notification)
+        }
     }
 
     /**
@@ -98,6 +132,18 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
+    private fun createPausePendingIntent(): PendingIntent {
+        val intent = Intent(context, SyncActionReceiver::class.java).apply {
+            action = SyncActionReceiver.ACTION_PAUSE_SYNC
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            1,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
     private fun createMainPendingIntent(): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -125,6 +171,26 @@ class NotificationHelper(private val context: Context) {
             if (mb < 1024.0) return String.format(Locale.getDefault(), "%.1f MB", mb)
             val gb = mb / 1024.0
             return String.format(Locale.getDefault(), "%.2f GB", gb)
+        }
+
+        /** Formats an estimated remaining millisecond duration into a concise Czech string. */
+        fun formatDuration(durationMs: Long): String {
+            val totalSeconds = (durationMs / 1000L).coerceAtLeast(1L)
+            if (totalSeconds < 60L) {
+                return "~$totalSeconds s"
+            }
+            val totalMinutes = totalSeconds / 60L
+            val remSeconds = totalSeconds % 60L
+            if (totalMinutes < 60L) {
+                return if (totalMinutes < 5L && remSeconds >= 10L) {
+                    "~$totalMinutes min $remSeconds s"
+                } else {
+                    "~$totalMinutes min"
+                }
+            }
+            val hours = totalMinutes / 60L
+            val remMinutes = totalMinutes % 60L
+            return if (remMinutes > 0L) "~$hours h $remMinutes min" else "~$hours h"
         }
     }
 }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -69,6 +70,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -129,6 +132,7 @@ fun SettingsScreen(
     onRequestNotificationPermission: () -> Unit,
     onRequestLocationPermission: () -> Unit,
     onRequestBackgroundLocationPermission: () -> Unit,
+    onRequestBatteryOptimization: () -> Unit,
     onOpenLocationSettings: () -> Unit,
     onRefreshEnvironment: () -> Unit,
     modifier: Modifier = Modifier
@@ -898,7 +902,21 @@ fun SettingsScreen(
 
                 SettingsSection.PERMISSIONS -> {
                     item {
-                        GroupedSectionCard(title = "Oprávnění aplikace") {
+                        InfoNoteRow(
+                            text = "Pro spolehlivou zálohu velkého množství fotek při vypnuté obrazovce doporučujeme povolit neomezenou baterii."
+                        )
+                    }
+                    item {
+                        GroupedSectionCard(title = "Oprávnění aplikace", highlighted = true) {
+                            InnerSettingCard {
+                                PermissionStatusRow(
+                                    title = "Neomezená baterie (nezabíjet při uspání)",
+                                    subtitle = "Zabrání Androidu ukončit dlouhou zálohu na pozadí.",
+                                    granted = env.isIgnoringBatteryOptimizations,
+                                    okColor = okColor,
+                                    onRequest = onRequestBatteryOptimization
+                                )
+                            }
                             InnerSettingCard {
                                 PermissionStatusRow(
                                     title = "Přístup k souborům (telefon i SD karta)",
@@ -953,94 +971,102 @@ private fun SettingsHubList(
     val activeFolders = settings.folderMappings.count { it.enabled }
     val allPermsOk = env.hasStoragePermission &&
         env.hasNotificationPermission &&
+        env.isIgnoringBatteryOptimizations &&
         (!settings.restrictToWifiSsid || (env.hasFineLocationPermission && env.hasBackgroundLocationPermission))
 
-    LazyColumn(
+    Box(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        contentAlignment = Alignment.TopCenter
     ) {
-        item { SettingsCategoryHeader("ZÁLOHA A SERVER") }
-        item {
-            SettingsMenuRow(
-                icon = Icons.Rounded.Dns,
-                title = "Server (NAS / SMB)",
-                value = settings.smbConfig.host.ifBlank { "Nenastaveno" },
-                onClick = { onSelectSection(SettingsSection.SERVER) }
-            )
-        }
-        item {
-            SettingsMenuRow(
-                icon = Icons.Rounded.FolderCopy,
-                title = "Synchronizované složky",
-                value = when (settings.folderMappings.size) {
-                    0 -> "Žádné"
-                    else -> "$activeFolders aktivních"
-                },
-                onClick = { onSelectSection(SettingsSection.FOLDERS) }
-            )
-        }
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = 720.dp)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            item { SettingsCategoryHeader("ZÁLOHA A SERVER") }
+            item {
+                SettingsMenuRow(
+                    icon = Icons.Rounded.Dns,
+                    title = "Server (NAS / SMB)",
+                    value = settings.smbConfig.host.ifBlank { "Nenastaveno" },
+                    onClick = { onSelectSection(SettingsSection.SERVER) }
+                )
+            }
+            item {
+                SettingsMenuRow(
+                    icon = Icons.Rounded.FolderCopy,
+                    title = "Synchronizované složky",
+                    value = when (settings.folderMappings.size) {
+                        0 -> "Žádné"
+                        else -> "$activeFolders aktivních"
+                    },
+                    onClick = { onSelectSection(SettingsSection.FOLDERS) }
+                )
+            }
 
-        item { Spacer(modifier = Modifier.height(10.dp)) }
-        item { SettingsCategoryHeader("PRAVIDLA SYNCHRONIZACE") }
-        item {
-            SettingsMenuRow(
-                icon = Icons.Rounded.Schedule,
-                title = "Frekvence synchronizace",
-                value = when (settings.frequencyMode) {
-                    SyncFrequencyMode.PERIODIC -> "Každých ${settings.intervalHours} h"
-                    SyncFrequencyMode.ON_NEW_FILE_DELAYED -> "Po fotce (+${settings.immediateDelayMinutes} min)"
-                },
-                onClick = { onSelectSection(SettingsSection.SCHEDULE) }
-            )
-        }
-        item {
-            SettingsMenuRow(
-                icon = Icons.Rounded.Wifi,
-                title = "Domácí Wi-Fi",
-                value = if (settings.restrictToWifiSsid) {
-                    settings.allowedWifiSsid.ifBlank { "Nevyplněno" }
-                } else {
-                    "Jakákoliv Wi-Fi"
-                },
-                onClick = { onSelectSection(SettingsSection.WIFI) }
-            )
-        }
-        item {
-            SettingsMenuRow(
-                icon = Icons.Rounded.AutoDelete,
-                title = "Automatické mazání",
-                value = if (settings.autoDeleteEnabled) {
-                    "Po ${settings.autoDeleteAfterDays} dnech"
-                } else {
-                    "Vypnuto"
-                },
-                onClick = { onSelectSection(SettingsSection.AUTO_DELETE) }
-            )
-        }
+            item { Spacer(modifier = Modifier.height(10.dp)) }
+            item { SettingsCategoryHeader("PRAVIDLA SYNCHRONIZACE") }
+            item {
+                SettingsMenuRow(
+                    icon = Icons.Rounded.Schedule,
+                    title = "Frekvence synchronizace",
+                    value = when (settings.frequencyMode) {
+                        SyncFrequencyMode.PERIODIC -> "Každých ${settings.intervalHours} h"
+                        SyncFrequencyMode.ON_NEW_FILE_DELAYED -> "Po fotce (+${settings.immediateDelayMinutes} min)"
+                    },
+                    onClick = { onSelectSection(SettingsSection.SCHEDULE) }
+                )
+            }
+            item {
+                SettingsMenuRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = "Domácí Wi-Fi",
+                    value = if (settings.restrictToWifiSsid) {
+                        settings.allowedWifiSsid.ifBlank { "Nevyplněno" }
+                    } else {
+                        "Jakákoliv Wi-Fi"
+                    },
+                    onClick = { onSelectSection(SettingsSection.WIFI) }
+                )
+            }
+            item {
+                SettingsMenuRow(
+                    icon = Icons.Rounded.AutoDelete,
+                    title = "Automatické mazání",
+                    value = if (settings.autoDeleteEnabled) {
+                        "Po ${settings.autoDeleteAfterDays} dnech"
+                    } else {
+                        "Vypnuto"
+                    },
+                    onClick = { onSelectSection(SettingsSection.AUTO_DELETE) }
+                )
+            }
 
-        item { Spacer(modifier = Modifier.height(10.dp)) }
-        item { SettingsCategoryHeader("APLIKACE") }
-        item {
-            SettingsMenuRow(
-                icon = Icons.Rounded.Palette,
-                title = "Vzhled aplikace",
-                value = when (settings.themeMode) {
-                    ThemeMode.SYSTEM -> "Systém"
-                    ThemeMode.LIGHT -> "Světlý"
-                    ThemeMode.DARK -> "Tmavý"
-                },
-                onClick = { onSelectSection(SettingsSection.APPEARANCE) }
-            )
-        }
-        item {
-            SettingsMenuRow(
-                icon = Icons.Rounded.Security,
-                title = "Oprávnění aplikace",
-                value = if (allPermsOk) "Vše povoleno" else "Vyžaduje pozornost",
-                valueColor = if (allPermsOk) okColor else MaterialTheme.colorScheme.error,
-                onClick = { onSelectSection(SettingsSection.PERMISSIONS) }
-            )
+            item { Spacer(modifier = Modifier.height(10.dp)) }
+            item { SettingsCategoryHeader("APLIKACE") }
+            item {
+                SettingsMenuRow(
+                    icon = Icons.Rounded.Palette,
+                    title = "Vzhled aplikace",
+                    value = when (settings.themeMode) {
+                        ThemeMode.SYSTEM -> "Systém"
+                        ThemeMode.LIGHT -> "Světlý"
+                        ThemeMode.DARK -> "Tmavý"
+                    },
+                    onClick = { onSelectSection(SettingsSection.APPEARANCE) }
+                )
+            }
+            item {
+                SettingsMenuRow(
+                    icon = Icons.Rounded.Security,
+                    title = "Oprávnění aplikace",
+                    value = if (allPermsOk) "Vše povoleno" else "Vyžaduje pozornost",
+                    valueColor = if (allPermsOk) okColor else MaterialTheme.colorScheme.error,
+                    onClick = { onSelectSection(SettingsSection.PERMISSIONS) }
+                )
+            }
         }
     }
 }
@@ -1102,49 +1128,89 @@ private fun SettingsMenuRow(
     }
 }
 
-/** Shared wrapper for Settings detail pages with a bottom "Done" button and auto-save hint. */
+/** Shared wrapper for Settings detail pages with a "Done" button and auto-save hint. */
 @Composable
 private fun SettingsDetailShell(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            content = content
-        )
+    val density = LocalDensity.current
+    val containerHeightPx = LocalWindowInfo.current.containerSize.height
+    val windowHeightDp = with(density) { containerHeightPx.toDp() }
+    val isCompactHeight = windowHeightDp > 0.dp && windowHeightDp < 500.dp
 
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .widthIn(max = 720.dp)
+                .fillMaxSize()
         ) {
-            Button(
-                onClick = onDone,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-            ) {
-                Text(
-                    text = "Hotovo",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+            if (isCompactHeight) {
+                // In landscape on phones, scroll the Done footer with the list to preserve vertical reading space
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    content()
+                    item {
+                        SettingsDoneFooter(
+                            onDone = onDone,
+                            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    content = content
+                )
+
+                SettingsDoneFooter(
+                    onDone = onDone,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SettingsDoneFooter(
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Button(
+            onClick = onDone,
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+        ) {
             Text(
-                text = "Změny se ukládají samy",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = "Hotovo",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
             )
         }
+        Text(
+            text = "Změny se ukládají samy",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -1372,7 +1438,8 @@ private fun PermissionStatusRow(
     title: String,
     granted: Boolean,
     okColor: Color,
-    onRequest: () -> Unit
+    onRequest: () -> Unit,
+    subtitle: String? = null
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1390,7 +1457,16 @@ private fun PermissionStatusRow(
                 tint = if (granted) okColor else MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(18.dp)
             )
-            Text(text = title, style = MaterialTheme.typography.bodyMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(text = title, style = MaterialTheme.typography.bodyMedium)
+                if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
         if (granted) {
@@ -1485,6 +1561,7 @@ private fun SettingsPreviewHost(themeMode: ThemeMode, section: SettingsSection?)
                 onRequestNotificationPermission = {},
                 onRequestLocationPermission = {},
                 onRequestBackgroundLocationPermission = {},
+                onRequestBatteryOptimization = {},
                 onOpenLocationSettings = {},
                 onRefreshEnvironment = {}
             )

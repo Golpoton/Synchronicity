@@ -2,8 +2,10 @@ package com.example.synchronicity.ui
 
 import android.Manifest
 import android.app.Application
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Environment
+import android.os.PowerManager
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,13 +27,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Snapshot of runtime permissions, location toggle state, and active Wi-Fi status. */
+/** Snapshot of runtime permissions, battery exemption, location toggle state, and active Wi-Fi status. */
 data class EnvironmentStatus(
     val hasStoragePermission: Boolean = false,
     val hasNotificationPermission: Boolean = false,
     val hasFineLocationPermission: Boolean = false,
     val hasBackgroundLocationPermission: Boolean = false,
     val isLocationServiceEnabled: Boolean = false,
+    val isIgnoringBatteryOptimizations: Boolean = false,
     val isOnWifi: Boolean = false,
     val currentWifiSsid: String? = null
 )
@@ -131,6 +134,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val hasFineLoc = container.networkMonitor.hasFineLocationPermission()
             val hasBgLoc = container.networkMonitor.hasBackgroundLocationPermission()
             val isLocEnabled = container.networkMonitor.isLocationServiceEnabled()
+            val powerManager = app.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            val ignoringBattery = powerManager?.isIgnoringBatteryOptimizations(app.packageName) == true
 
             val isOnWifi = container.networkMonitor.isOnWifiOrEthernet()
             val ssid = container.networkMonitor.getCurrentWifiSsid()
@@ -141,15 +146,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 hasFineLocationPermission = hasFineLoc,
                 hasBackgroundLocationPermission = hasBgLoc,
                 isLocationServiceEnabled = isLocEnabled,
+                isIgnoringBatteryOptimizations = ignoringBattery,
                 isOnWifi = isOnWifi,
                 currentWifiSsid = ssid
             )
         }
     }
 
-    /** Enqueues an immediate foreground sync job. */
+    /** Enqueues an immediate foreground sync job (clearing any pause state first). */
     fun triggerManualSyncNow() {
-        container.syncScheduler.triggerManualSyncNow()
+        viewModelScope.launch {
+            container.settingsRepository.setSyncPaused(false)
+            container.syncEngine.clearPauseRequest()
+            val updated = container.settingsRepository.getCurrentSettings()
+            container.syncScheduler.applySchedule(updated)
+            container.syncScheduler.triggerManualSyncNow()
+        }
+    }
+
+    /** Interrupts any active sync run safely and pauses scheduled background syncs until resumed. */
+    fun pauseSync() {
+        viewModelScope.launch {
+            container.settingsRepository.setSyncPaused(true)
+            container.syncEngine.requestPause()
+            container.syncScheduler.cancelAllSyncWork()
+        }
+    }
+
+    /** Resumes synchronization from where it stopped and re-enables scheduled background backups. */
+    fun resumeSync() {
+        triggerManualSyncNow()
     }
 
     /** Persists updated SMB server credentials and refreshes WorkManager schedules. */

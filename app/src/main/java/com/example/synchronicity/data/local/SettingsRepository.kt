@@ -53,6 +53,7 @@ class SettingsRepository(private val context: Context) {
         val AUTO_DELETE_AFTER_DAYS = intPreferencesKey("auto_delete_after_days")
 
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val IS_SYNC_PAUSED = booleanPreferencesKey("is_sync_paused")
 
         val LAST_SYNC_TS = longPreferencesKey("last_sync_ts")
         val LAST_SUCCESS_SYNC_TS = longPreferencesKey("last_success_sync_ts")
@@ -103,6 +104,7 @@ class SettingsRepository(private val context: Context) {
             autoDeleteEnabled = prefs[Keys.AUTO_DELETE_ENABLED] ?: false,
             autoDeleteAfterDays = (prefs[Keys.AUTO_DELETE_AFTER_DAYS] ?: 90).coerceAtLeast(1),
             themeMode = themeMode,
+            isSyncPaused = prefs[Keys.IS_SYNC_PAUSED] ?: false,
             lastSyncTimestampMs = prefs[Keys.LAST_SYNC_TS] ?: 0L,
             lastSuccessfulSyncTimestampMs = prefs[Keys.LAST_SUCCESS_SYNC_TS] ?: 0L,
             lastSyncStatus = syncStatus,
@@ -165,6 +167,18 @@ class SettingsRepository(private val context: Context) {
     suspend fun updateThemeMode(mode: ThemeMode) {
         context.settingsDataStore.edit { prefs ->
             prefs[Keys.THEME_MODE] = mode.name
+        }
+    }
+
+    /** Persists whether synchronization is currently paused by the user. */
+    suspend fun setSyncPaused(paused: Boolean) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.IS_SYNC_PAUSED] = paused
+            // Clear stale "Synchronizace pozastavena..." status text as soon as the user resumes
+            if (!paused && prefs[Keys.LAST_SYNC_STATUS] == SyncResultStatus.PAUSED.name) {
+                prefs[Keys.LAST_SYNC_STATUS] = SyncResultStatus.NEVER.name
+                prefs[Keys.LAST_SYNC_MESSAGE] = ""
+            }
         }
     }
 

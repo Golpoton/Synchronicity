@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Folder
@@ -35,6 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.example.synchronicity.sync.StoragePathHelper
 import java.io.File
@@ -88,11 +92,19 @@ fun LocalFolderPickerDialog(
         }
     }
 
+    val density = LocalDensity.current
+    val windowHeightDp = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val maxListHeight = if (windowHeightDp > 0.dp && windowHeightDp < 500.dp) 140.dp else 240.dp
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Vyberte složku v telefonu") },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
                 if (!hasStoragePermission) {
                     Text(
                         text = "Pro procházení složek a bezpečné automatické mazání je potřeba povolit Přístup ke všem souborům.",
@@ -170,7 +182,7 @@ fun LocalFolderPickerDialog(
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(240.dp)
+                                .heightIn(min = 100.dp, max = maxListHeight)
                         ) {
                             items(subfolders, key = { it.absolutePath }) { dir ->
                                 ListItem(

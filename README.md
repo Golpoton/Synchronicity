@@ -131,8 +131,8 @@ Before pushing or switching a private repository to public, verify:
 
 ---
 
-## Google Play Note (`MANAGE_EXTERNAL_STORAGE`)
+## Google Play Note (`MANAGE_EXTERNAL_STORAGE` & Battery Exemption)
 
-> **Important:** Synchronicity currently requests `MANAGE_EXTERNAL_STORAGE` (*All files access*) so it can read user-selected directories (including `DCIM/Camera` and SD cards) and silently clean up verified old backups in the background without per-file system confirmation popups.
+> **Important:** Synchronicity currently requests `MANAGE_EXTERNAL_STORAGE` (*All files access*) and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (*Unrestricted battery usage*) so it can read user-selected directories (including `DCIM/Camera` and SD cards), keep long-running backups alive while the screen is off, and silently clean up verified old backups without per-file system confirmation popups.
 >
-> This is ideal for personal sideloading and private use. If you plan to distribute the app publicly on **Google Play**, you will need to migrate file access/deletion to **Storage Access Framework (`ACTION_OPEN_DOCUMENT_TREE`)** or `MediaStore.createDeleteRequest()`, as Google Play restricts `MANAGE_EXTERNAL_STORAGE` to approved file managers and backup apps.
+> This is ideal for personal sideloading and private use. If you plan to distribute the app publicly on **Google Play**, you will need to migrate file access/deletion to **Storage Access Framework (`ACTION_OPEN_DOCUMENT_TREE`)** or `MediaStore.createDeleteRequest()`, and justify/replace `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, as Google Play restricts both permissions.

@@ -9,6 +9,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -20,8 +23,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -30,7 +36,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -115,6 +124,26 @@ private fun SynchronicityAppRoot(
         }
     }
 
+    // Opens the system prompt to exempt Synchronicity from Doze / background battery killing
+    val openBatteryOptimizationSettings: () -> Unit = {
+        val intent = Intent(
+            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+            "package:${context.packageName}".toUri()
+        )
+        runCatching { context.startActivity(intent) }.onFailure {
+            runCatching {
+                context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }.onFailure {
+                context.startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        "package:${context.packageName}".toUri()
+                    )
+                )
+            }
+        }
+    }
+
     // Refresh permissions and Wi-Fi SSID whenever the user returns from system Settings
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -143,10 +172,17 @@ private fun SynchronicityAppRoot(
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route ?: AppRoute.HOME.route
         val isSettingsDetail = currentRoute == AppRoute.SETTINGS.route && activeSettingsSection != null
+        val density = LocalDensity.current
+        val containerSize = LocalWindowInfo.current.containerSize
+        val windowWidthDp = with(density) { containerSize.width.toDp() }
+        val windowHeightDp = with(density) { containerSize.height.toDp() }
+        val useNavRail = windowWidthDp >= 600.dp
+        val isCompactHeight = windowHeightDp > 0.dp && windowHeightDp < 500.dp
 
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
+                    expandedHeight = if (isCompactHeight) 52.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
                     navigationIcon = {
                         if (isSettingsDetail) {
                             IconButton(onClick = { activeSettingsSection = null }) {
@@ -170,8 +206,8 @@ private fun SynchronicityAppRoot(
                 )
             },
             bottomBar = {
-                // Hide bottom navigation bar inside detail sub-screens so the "Hotovo" button stands out cleanly
-                if (!isSettingsDetail) {
+                // Hide bottom bar on detail sub-screens and switch to a left rail on wide/landscape screens
+                if (!isSettingsDetail && !useNavRail) {
                     NavigationBar {
                         NavigationBarItem(
                             selected = currentRoute == AppRoute.HOME.route,
@@ -189,15 +225,41 @@ private fun SynchronicityAppRoot(
                 }
             }
         ) { innerPadding ->
-            NavHost(
-                navController = navController,
-                startDestination = AppRoute.HOME.route,
-                modifier = Modifier.padding(innerPadding)
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
             ) {
+                if (useNavRail && !isSettingsDetail) {
+                    NavigationRail(modifier = Modifier.fillMaxHeight()) {
+                        NavigationRailItem(
+                            selected = currentRoute == AppRoute.HOME.route,
+                            onClick = { navigateTo(AppRoute.HOME) },
+                            icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+                            label = { Text("Přehled") }
+                        )
+                        NavigationRailItem(
+                            selected = currentRoute == AppRoute.SETTINGS.route,
+                            onClick = { navigateTo(AppRoute.SETTINGS) },
+                            icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
+                            label = { Text("Nastavení") }
+                        )
+                    }
+                }
+
+                NavHost(
+                    navController = navController,
+                    startDestination = AppRoute.HOME.route,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxSize()
+                ) {
                 composable(AppRoute.HOME.route) {
                     HomeScreen(
                         uiState = uiState,
                         onSyncNow = viewModel::triggerManualSyncNow,
+                        onPauseSync = viewModel::pauseSync,
+                        onResumeSync = viewModel::resumeSync,
                         onOpenSettings = { navigateTo(AppRoute.SETTINGS) },
                         onRequestStoragePermission = openAllFilesSettings,
                         onRequestNotificationPermission = {
@@ -240,10 +302,12 @@ private fun SynchronicityAppRoot(
                         onRequestBackgroundLocationPermission = {
                             bgLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                         },
+                        onRequestBatteryOptimization = openBatteryOptimizationSettings,
                         onOpenLocationSettings = openLocationSettings,
                         onRefreshEnvironment = viewModel::refreshEnvironmentStatus
                     )
                 }
+            }
             }
         }
     }

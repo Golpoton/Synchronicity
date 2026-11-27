@@ -2,7 +2,9 @@ package com.example.synchronicity.sync
 
 import android.content.Context
 import android.media.MediaScannerConnection
+import android.net.wifi.WifiManager
 import android.os.Environment
+import android.os.PowerManager
 import com.example.synchronicity.data.local.SettingsRepository
 import com.example.synchronicity.data.local.SyncedFileDao
 import com.example.synchronicity.data.local.SyncedFileEntity
@@ -11,22 +13,40 @@ import com.example.synchronicity.data.model.MediaFilter
 import com.example.synchronicity.data.model.SyncResultStatus
 import com.example.synchronicity.data.smb.SmbClientManager
 import com.example.synchronicity.data.smb.SmbUploadOutcome
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Live progress snapshot observed by the HomeScreen during an active sync run. */
 data class SyncProgressState(
     val isRunning: Boolean = false,
+    val isPauseRequested: Boolean = false,
     val phaseText: String = "",
     val currentFile: String = "",
     val processedCount: Int = 0,
-    val totalCount: Int = 0
+    val totalCount: Int = 0,
+    val remainingPhotos: Int = 0,
+    val remainingVideos: Int = 0,
+    val remainingOtherFiles: Int = 0,
+    val estimatedRemainingMs: Long? = null
 )
+
+private enum class PendingMediaKind {
+    PHOTO,
+    VIDEO,
+    OTHER
+}
+
+private class SyncPausedException : CancellationException("Synchronizace pozastavena uživatelem.")
 
 /**
  * Core synchronization orchestrator.
@@ -47,23 +67,63 @@ class SyncEngine(
     private val notificationHelper: NotificationHelper
 ) {
     private val syncMutex = Mutex()
+    private val pauseRequested = AtomicBoolean(false)
 
     private val _progressState = MutableStateFlow(SyncProgressState())
     val progressState: StateFlow<SyncProgressState> = _progressState.asStateFlow()
+
+    /** Signals any active sync run to pause safely at the next chunk/file boundary. */
+    fun requestPause() {
+        pauseRequested.set(true)
+        if (_progressState.value.isRunning) {
+            _progressState.value = _progressState.value.copy(
+                isPauseRequested = true,
+                phaseText = "Pozastavuji synchronizaci…"
+            )
+        }
+    }
+
+    /** Clears any pending pause flag before resuming synchronization. */
+    fun clearPauseRequest() {
+        pauseRequested.set(false)
+    }
 
     /**
      * Executes a full incremental backup + safe cleanup cycle across all enabled folder mappings.
      *
      * @param isManual True when triggered explicitly by the user (records skipped-network notices).
+     * @param onTransferStarted Optional hook invoked before network transfers begin (used by [SyncWorker]
+     *   to promote background runs to a foreground service so Android does not kill long backups).
      */
-    suspend fun runSync(isManual: Boolean = false): SyncResultStatus = withContext(Dispatchers.IO) {
+    suspend fun runSync(
+        isManual: Boolean = false,
+        onTransferStarted: suspend () -> Unit = {}
+    ): SyncResultStatus = withContext(Dispatchers.IO) {
         if (!syncMutex.tryLock()) {
             return@withContext SyncResultStatus.SUCCESS
         }
 
+        var wakeLock: PowerManager.WakeLock? = null
+        var wifiLock: WifiManager.WifiLock? = null
+        var uploadedCount = 0
+        var uploadedBytes = 0L
+        var deletedCount = 0
+
         try {
             val now = System.currentTimeMillis()
             val settings = settingsRepository.getCurrentSettings()
+
+            if (settings.isSyncPaused || pauseRequested.get()) {
+                settingsRepository.recordSyncResult(
+                    timestampMs = now,
+                    status = SyncResultStatus.PAUSED,
+                    message = "Synchronizace je pozastavena.",
+                    syncedCount = 0,
+                    deletedCount = 0,
+                    syncedBytes = 0L
+                )
+                return@withContext SyncResultStatus.PAUSED
+            }
 
             // 1. Verify "All Files Access" permission
             if (!Environment.isExternalStorageManager()) {
@@ -126,15 +186,109 @@ class SyncEngine(
                 it.effectiveShareName(settings.smbConfig.shareName)
             }
 
-            var uploadedCount = 0
-            var uploadedBytes = 0L
-            var deletedCount = 0
-
             val pendingByShare = mappingsByShare.mapValues { (shareName, mappings) ->
                 collectPendingFiles(shareName, mappings)
             }
-            val totalPending = pendingByShare.values.sumOf { it.size }
+            checkPauseOrCancel()
+            val allPending = pendingByShare.values.flatten()
+            val totalPending = allPending.size
+            var remainingPhotos = allPending.count { it.kind == PendingMediaKind.PHOTO }
+            var remainingVideos = allPending.count { it.kind == PendingMediaKind.VIDEO }
+            var remainingOther = allPending.count { it.kind == PendingMediaKind.OTHER }
+            var remainingPhotoBytes = allPending.filter { it.kind == PendingMediaKind.PHOTO }.sumOf { it.fileSize }
+            var remainingVideoBytes = allPending.filter { it.kind == PendingMediaKind.VIDEO }.sumOf { it.fileSize }
+            var remainingOtherBytes = allPending.filter { it.kind == PendingMediaKind.OTHER }.sumOf { it.fileSize }
+
+            var measuredPhotoCount = 0
+            var measuredPhotoMs = 0L
+            var measuredVideoCount = 0
+            var measuredVideoMs = 0L
+            var measuredOtherCount = 0
+            var measuredOtherMs = 0L
+            var measuredBytesTotal = 0L
+            var measuredDurationTotalMs = 0L
+
+            fun computeEstimatedRemainingMs(): Long? {
+                if (remainingPhotos == 0 && remainingVideos == 0 && remainingOther == 0) return 0L
+                val bytesPerMs = if (measuredDurationTotalMs > 0L && measuredBytesTotal > 0L) {
+                    measuredBytesTotal.toDouble() / measuredDurationTotalMs.toDouble()
+                } else {
+                    null
+                }
+
+                var totalEst = 0.0
+                var hasAnyEstimate = false
+
+                if (remainingPhotos > 0) {
+                    if (measuredPhotoCount > 0) {
+                        totalEst += remainingPhotos * (measuredPhotoMs.toDouble() / measuredPhotoCount)
+                        hasAnyEstimate = true
+                    } else if (bytesPerMs != null && bytesPerMs > 0.0) {
+                        totalEst += remainingPhotoBytes / bytesPerMs
+                        hasAnyEstimate = true
+                    }
+                }
+                if (remainingVideos > 0) {
+                    if (measuredVideoCount > 0) {
+                        totalEst += remainingVideos * (measuredVideoMs.toDouble() / measuredVideoCount)
+                        hasAnyEstimate = true
+                    } else if (bytesPerMs != null && bytesPerMs > 0.0) {
+                        totalEst += remainingVideoBytes / bytesPerMs
+                        hasAnyEstimate = true
+                    }
+                }
+                if (remainingOther > 0) {
+                    if (measuredOtherCount > 0) {
+                        totalEst += remainingOther * (measuredOtherMs.toDouble() / measuredOtherCount)
+                        hasAnyEstimate = true
+                    } else if (bytesPerMs != null && bytesPerMs > 0.0) {
+                        totalEst += remainingOtherBytes / bytesPerMs
+                        hasAnyEstimate = true
+                    }
+                }
+
+                return if (hasAnyEstimate) totalEst.toLong().coerceAtLeast(1000L) else null
+            }
+
             var globalProcessed = 0
+            var lastNotificationUpdateMs = 0L
+
+            if (totalPending > 0) {
+                _progressState.value = SyncProgressState(
+                    isRunning = true,
+                    isPauseRequested = pauseRequested.get(),
+                    phaseText = "Připravuji přenos ($totalPending souborů)…",
+                    processedCount = 0,
+                    totalCount = totalPending,
+                    remainingPhotos = remainingPhotos,
+                    remainingVideos = remainingVideos,
+                    remainingOtherFiles = remainingOther,
+                    estimatedRemainingMs = null
+                )
+            }
+
+            // Only hold CPU/Wi-Fi locks and promote to a foreground service if there is work to perform.
+            if (totalPending > 0 || settings.autoDeleteEnabled) {
+                onTransferStarted()
+                val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                wakeLock = powerManager?.newWakeLock(
+                    PowerManager.PARTIAL_WAKE_LOCK,
+                    "Synchronicity:SyncWakeLock"
+                )?.apply {
+                    setReferenceCounted(false)
+                    // 6-hour safety cap so a crash/anr can never leave a wake lock held indefinitely
+                    acquire(6 * 60 * 60 * 1000L)
+                }
+
+                val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                wifiLock = wifiManager?.createWifiLock(
+                    WifiManager.WIFI_MODE_FULL_LOW_LATENCY,
+                    "Synchronicity:SyncWifiLock"
+                )?.apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
+            }
 
             for ((shareName, shareMappings) in mappingsByShare) {
                 val shareHandleResult = smbClientManager.openShareSession(settings.smbConfig, shareOverride = shareName)
@@ -151,14 +305,31 @@ class SyncEngine(
 
                     // Upload all new or modified files atomically
                     for (item in pendingItems) {
+                        checkPauseOrCancel()
+
                         globalProcessed++
                         _progressState.value = SyncProgressState(
                             isRunning = true,
+                            isPauseRequested = pauseRequested.get(),
                             phaseText = "Nahrávání ($globalProcessed/$totalPending) → $shareName",
                             currentFile = item.file.name,
                             processedCount = globalProcessed - 1,
-                            totalCount = totalPending
+                            totalCount = totalPending,
+                            remainingPhotos = remainingPhotos,
+                            remainingVideos = remainingVideos,
+                            remainingOtherFiles = remainingOther,
+                            estimatedRemainingMs = computeEstimatedRemainingMs()
                         )
+
+                        val nowMs = System.currentTimeMillis()
+                        if (globalProcessed == 1 || globalProcessed == totalPending || nowMs - lastNotificationUpdateMs >= 1500L) {
+                            lastNotificationUpdateMs = nowMs
+                            notificationHelper.updateForegroundProgress(
+                                processed = globalProcessed - 1,
+                                total = totalPending,
+                                currentFile = item.file.name
+                            )
+                        }
 
                         val capturedAtMs = PhotoMetadataHelper.extractCaptureTimestampMs(item.file)
                         val desiredRemotePath = PhotoMetadataHelper.computeRemoteRelativePath(
@@ -168,11 +339,20 @@ class SyncEngine(
                             capturedAtMs = capturedAtMs
                         )
 
+                        val coroutineCtx = currentCoroutineContext()
+                        val uploadStartMs = System.currentTimeMillis()
                         val result = smbClientManager.uploadFileSafely(
                             diskShare = diskShare,
                             localFile = item.file,
-                            desiredRelativePath = desiredRemotePath
+                            desiredRelativePath = desiredRemotePath,
+                            shouldAbort = {
+                                pauseRequested.get() || !coroutineCtx.let {
+                                    runCatching { it.ensureActive() }.isSuccess
+                                }
+                            }
                         )
+                        val uploadElapsedMs = (System.currentTimeMillis() - uploadStartMs).coerceAtLeast(1L)
+                        checkPauseOrCancel()
 
                         syncedFileDao.upsert(
                             SyncedFileEntity(
@@ -180,7 +360,7 @@ class SyncEngine(
                                 mappingId = item.mapping.id,
                                 localPath = item.file.absolutePath,
                                 fileName = item.file.name,
-                                fileSize = item.file.length(),
+                                fileSize = item.fileSize,
                                 lastModifiedMs = item.file.lastModified(),
                                 capturedAtMs = capturedAtMs,
                                 remoteShare = shareName,
@@ -190,9 +370,41 @@ class SyncEngine(
                             )
                         )
 
+                        // Decrement remaining counts and update per-category timing averages
+                        when (item.kind) {
+                            PendingMediaKind.PHOTO -> {
+                                remainingPhotos = (remainingPhotos - 1).coerceAtLeast(0)
+                                remainingPhotoBytes = (remainingPhotoBytes - item.fileSize).coerceAtLeast(0L)
+                            }
+                            PendingMediaKind.VIDEO -> {
+                                remainingVideos = (remainingVideos - 1).coerceAtLeast(0)
+                                remainingVideoBytes = (remainingVideoBytes - item.fileSize).coerceAtLeast(0L)
+                            }
+                            PendingMediaKind.OTHER -> {
+                                remainingOther = (remainingOther - 1).coerceAtLeast(0)
+                                remainingOtherBytes = (remainingOtherBytes - item.fileSize).coerceAtLeast(0L)
+                            }
+                        }
+
                         if (result.outcome == SmbUploadOutcome.UPLOADED) {
                             uploadedCount++
-                            uploadedBytes += item.file.length()
+                            uploadedBytes += item.fileSize
+                            measuredBytesTotal += item.fileSize
+                            measuredDurationTotalMs += uploadElapsedMs
+                            when (item.kind) {
+                                PendingMediaKind.PHOTO -> {
+                                    measuredPhotoCount++
+                                    measuredPhotoMs += uploadElapsedMs
+                                }
+                                PendingMediaKind.VIDEO -> {
+                                    measuredVideoCount++
+                                    measuredVideoMs += uploadElapsedMs
+                                }
+                                PendingMediaKind.OTHER -> {
+                                    measuredOtherCount++
+                                    measuredOtherMs += uploadElapsedMs
+                                }
+                            }
                         }
                     }
 
@@ -206,8 +418,10 @@ class SyncEngine(
                         val pathsToRescan = mutableListOf<String>()
 
                         for (mapping in shareMappings) {
+                            checkPauseOrCancel()
                             val candidates = syncedFileDao.getDeletionCandidates(mapping.id, cutoffMs)
                             for (candidate in candidates) {
+                                checkPauseOrCancel()
                                 if (candidate.remoteShare != shareName) continue
                                 val localFile = File(candidate.localPath)
                                 if (!localFile.exists()) {
@@ -262,21 +476,64 @@ class SyncEngine(
             )
 
             SyncResultStatus.SUCCESS
+        } catch (_: SyncPausedException) {
+            withContext(NonCancellable) {
+                settingsRepository.recordSyncResult(
+                    timestampMs = System.currentTimeMillis(),
+                    status = SyncResultStatus.PAUSED,
+                    message = buildPausedMessage(uploadedCount, uploadedBytes),
+                    syncedCount = uploadedCount,
+                    deletedCount = deletedCount,
+                    syncedBytes = uploadedBytes
+                )
+            }
+            SyncResultStatus.PAUSED
+        } catch (ce: CancellationException) {
+            withContext(NonCancellable) {
+                val pausedByUser = pauseRequested.get() ||
+                    runCatching { settingsRepository.getCurrentSettings().isSyncPaused }.getOrDefault(false)
+                settingsRepository.recordSyncResult(
+                    timestampMs = System.currentTimeMillis(),
+                    status = if (pausedByUser) SyncResultStatus.PAUSED else SyncResultStatus.ERROR,
+                    message = if (pausedByUser) {
+                        buildPausedMessage(uploadedCount, uploadedBytes)
+                    } else {
+                        "Synchronizace byla přerušena systémem, bude pokračovat automaticky."
+                    },
+                    syncedCount = uploadedCount,
+                    deletedCount = deletedCount,
+                    syncedBytes = uploadedBytes
+                )
+            }
+            throw ce
         } catch (t: Throwable) {
             val err = t.localizedMessage ?: "Neočekávaná chyba při synchronizaci."
             settingsRepository.recordSyncResult(
                 timestampMs = System.currentTimeMillis(),
                 status = SyncResultStatus.ERROR,
                 message = err,
-                syncedCount = 0,
-                deletedCount = 0,
-                syncedBytes = 0L
+                syncedCount = uploadedCount,
+                deletedCount = deletedCount,
+                syncedBytes = uploadedBytes
             )
             SyncResultStatus.ERROR
         } finally {
+            runCatching {
+                if (wifiLock?.isHeld == true) wifiLock.release()
+            }
+            runCatching {
+                if (wakeLock?.isHeld == true) wakeLock.release()
+            }
             _progressState.value = SyncProgressState()
             syncMutex.unlock()
         }
+    }
+
+    private suspend fun checkPauseOrCancel() {
+        if (pauseRequested.get()) {
+            throw SyncPausedException()
+        }
+        currentCoroutineContext().ensureActive()
     }
 
     /** Walks mapped directories and returns files that are new or changed since the last verified sync. */
@@ -299,6 +556,7 @@ class SyncEngine(
                     }
                 }
                 .forEach { file ->
+                    if (pauseRequested.get()) throw SyncPausedException()
                     val existing = syncedFileDao.findByLocalPathAndMapping(file.absolutePath, mapping.id)
                     val alreadySynced = existing != null &&
                         existing.verifiedOnServer &&
@@ -307,11 +565,18 @@ class SyncEngine(
                         existing.remoteShare == shareName
 
                     if (!alreadySynced) {
+                        val kind = when {
+                            PhotoMetadataHelper.isImageFile(file) -> PendingMediaKind.PHOTO
+                            PhotoMetadataHelper.isVideoFile(file) -> PendingMediaKind.VIDEO
+                            else -> PendingMediaKind.OTHER
+                        }
                         pending.add(
                             PendingUploadItem(
                                 mapping = mapping,
                                 rootDir = rootDir,
                                 file = file,
+                                fileSize = file.length(),
+                                kind = kind,
                                 existingEntityId = existing?.id
                             )
                         )
@@ -338,10 +603,20 @@ class SyncEngine(
         }
     }
 
+    private fun buildPausedMessage(uploadedCount: Int, uploadedBytes: Long): String {
+        return if (uploadedCount > 0) {
+            "Synchronizace pozastavena (nahráno $uploadedCount souborů, ${NotificationHelper.formatSize(uploadedBytes)})."
+        } else {
+            "Synchronizace pozastavena uživatelem."
+        }
+    }
+
     private data class PendingUploadItem(
         val mapping: FolderMapping,
         val rootDir: File,
         val file: File,
+        val fileSize: Long,
+        val kind: PendingMediaKind,
         val existingEntityId: Long?
     )
 }

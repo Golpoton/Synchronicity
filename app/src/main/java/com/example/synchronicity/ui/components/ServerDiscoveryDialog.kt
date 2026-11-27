@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Refresh
@@ -26,6 +29,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.example.synchronicity.data.model.DiscoveredServer
 import com.example.synchronicity.data.model.DiscoverySource
@@ -41,6 +46,10 @@ fun ServerDiscoveryDialog(
     onSelect: (DiscoveredServer) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val density = LocalDensity.current
+    val windowHeightDp = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val maxListHeight = if (windowHeightDp > 0.dp && windowHeightDp < 500.dp) 140.dp else 260.dp
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -56,7 +65,11 @@ fun ServerDiscoveryDialog(
             }
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
                 if (isDiscovering) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -84,7 +97,7 @@ fun ServerDiscoveryDialog(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(260.dp)
+                            .heightIn(min = 100.dp, max = maxListHeight)
                     ) {
                         items(servers, key = { "${it.host}:${it.port}" }) { server ->
                             ListItem(

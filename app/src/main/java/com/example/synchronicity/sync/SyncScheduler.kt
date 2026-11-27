@@ -29,7 +29,7 @@ class SyncScheduler(context: Context) {
         val hasEnabledMappings = settings.folderMappings.any {
             it.enabled && it.effectiveShareName(settings.smbConfig.shareName).isNotBlank()
         }
-        if (settings.smbConfig.host.isBlank() || !hasEnabledMappings) {
+        if (settings.isSyncPaused || settings.smbConfig.host.isBlank() || !hasEnabledMappings) {
             workManager.cancelUniqueWork(UNIQUE_PERIODIC_SYNC)
             workManager.cancelUniqueWork(UNIQUE_MEDIA_TRIGGER_SYNC)
             return
@@ -115,6 +115,13 @@ class SyncScheduler(context: Context) {
             ExistingWorkPolicy.KEEP,
             request
         )
+    }
+
+    /** Cancels all active and scheduled WorkManager synchronization jobs. */
+    fun cancelAllSyncWork() {
+        workManager.cancelUniqueWork(UNIQUE_MANUAL_SYNC)
+        workManager.cancelUniqueWork(UNIQUE_PERIODIC_SYNC)
+        workManager.cancelUniqueWork(UNIQUE_MEDIA_TRIGGER_SYNC)
     }
 
     companion object {

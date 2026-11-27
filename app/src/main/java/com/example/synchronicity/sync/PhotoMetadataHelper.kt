@@ -34,6 +34,11 @@ object PhotoMetadataHelper {
         return file.extension.lowercase(Locale.ROOT) in imageExtensions
     }
 
+    /** Returns true if [file] has a recognized video extension. */
+    fun isVideoFile(file: File): Boolean {
+        return file.extension.lowercase(Locale.ROOT) in videoExtensions
+    }
+
     /** Returns true if [file] is either a recognized photo or video file. */
     fun isMediaFile(file: File): Boolean {
         val ext = file.extension.lowercase(Locale.ROOT)

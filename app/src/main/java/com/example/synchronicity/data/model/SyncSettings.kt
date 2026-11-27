@@ -21,6 +21,7 @@ enum class ThemeMode {
 enum class SyncResultStatus {
     NEVER,
     SUCCESS,
+    PAUSED,
     SKIPPED_NETWORK,
     SKIPPED_NO_CONFIG,
     SKIPPED_PERMISSION,
@@ -41,6 +42,7 @@ data class AppSettings(
     val autoDeleteEnabled: Boolean = false,
     val autoDeleteAfterDays: Int = 90,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val isSyncPaused: Boolean = false,
     val lastSyncTimestampMs: Long = 0L,
     val lastSuccessfulSyncTimestampMs: Long = 0L,
     val lastSyncStatus: SyncResultStatus = SyncResultStatus.NEVER,

@@ -14,6 +14,7 @@ import com.hierynomus.smbj.session.Session
 import com.hierynomus.smbj.share.DiskShare
 import com.rapid7.client.dcerpc.mssrvs.ServerService
 import com.rapid7.client.dcerpc.transport.SMBTransportFactories
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -76,8 +77,8 @@ class SmbClientManager {
 
     private fun createClient(): SMBClient {
         val cfg = com.hierynomus.smbj.SmbConfig.builder()
-            .withTimeout(15, TimeUnit.SECONDS)
-            .withSoTimeout(30, TimeUnit.SECONDS)
+            .withTimeout(30, TimeUnit.SECONDS)
+            .withSoTimeout(60, TimeUnit.SECONDS)
             .withMultiProtocolNegotiate(true)
             .build()
         return SMBClient(cfg)
@@ -296,7 +297,8 @@ class SmbClientManager {
     fun uploadFileSafely(
         diskShare: DiskShare,
         localFile: File,
-        desiredRelativePath: String
+        desiredRelativePath: String,
+        shouldAbort: () -> Boolean = { false }
     ): SmbUploadResult {
         require(localFile.exists() && localFile.isFile) { "Lokální soubor neexistuje: ${localFile.absolutePath}" }
         val localSize = localFile.length()
@@ -332,7 +334,8 @@ class SmbClientManager {
         val tempSmbPath = normalizeToSmbPath(tempRelativePath)
 
         try {
-            // Stream file contents into hidden temporary file first
+            // Stream file contents into hidden temporary file using pipelined SMB2/3 async writes
+            // (up to MAX_IN_FLIGHT_WRITES x 512 KB chunks) so Wi-Fi RTT does not stall large videos.
             diskShare.openFile(
                 tempSmbPath,
                 EnumSet.of(AccessMask.GENERIC_WRITE),
@@ -341,16 +344,53 @@ class SmbClientManager {
                 SMB2CreateDisposition.FILE_OVERWRITE_IF,
                 null
             ).use { smbFile ->
-                smbFile.outputStream.use { out ->
+                val inFlight = ArrayDeque<Pair<java.util.concurrent.Future<Long>, Long>>(MAX_IN_FLIGHT_WRITES)
+                try {
                     localFile.inputStream().buffered(BUFFER_SIZE).use { input ->
-                        val buffer = ByteArray(BUFFER_SIZE)
+                        var fileOffset = 0L
                         while (true) {
-                            val read = input.read(buffer)
-                            if (read <= 0) break
-                            out.write(buffer, 0, read)
+                            if (shouldAbort()) {
+                                throw CancellationException("Přenos byl pozastaven.")
+                            }
+                            val chunk = ByteArray(BUFFER_SIZE)
+                            var totalRead = 0
+                            while (totalRead < BUFFER_SIZE) {
+                                val read = input.read(chunk, totalRead, BUFFER_SIZE - totalRead)
+                                if (read <= 0) break
+                                totalRead += read
+                            }
+                            if (totalRead <= 0) break
+
+                            val future = smbFile.writeAsync(chunk, fileOffset, 0, totalRead)
+                            inFlight.addLast(future to totalRead.toLong())
+                            fileOffset += totalRead
+
+                            while (inFlight.size >= MAX_IN_FLIGHT_WRITES) {
+                                if (shouldAbort()) {
+                                    throw CancellationException("Přenos byl pozastaven.")
+                                }
+                                val (oldestFuture, expectedBytes) = inFlight.removeFirst()
+                                val written = oldestFuture.get(60, TimeUnit.SECONDS)
+                                check(written == expectedBytes) {
+                                    "Chyba zápisu SMB ($written != $expectedBytes): $resolvedRelativePath"
+                                }
+                            }
                         }
-                        out.flush()
+
+                        while (inFlight.isNotEmpty()) {
+                            if (shouldAbort()) {
+                                throw CancellationException("Přenos byl pozastaven.")
+                            }
+                            val (future, expectedBytes) = inFlight.removeFirst()
+                            val written = future.get(60, TimeUnit.SECONDS)
+                            check(written == expectedBytes) {
+                                "Chyba zápisu SMB ($written != $expectedBytes): $resolvedRelativePath"
+                            }
+                        }
                     }
+                } catch (t: Throwable) {
+                    inFlight.forEach { (future, _) -> runCatching { future.cancel(true) } }
+                    throw t
                 }
             }
 
@@ -426,6 +466,7 @@ class SmbClientManager {
     }
 
     companion object {
-        private const val BUFFER_SIZE = 64 * 1024
+        private const val BUFFER_SIZE = 512 * 1024
+        private const val MAX_IN_FLIGHT_WRITES = 3
     }
 }
