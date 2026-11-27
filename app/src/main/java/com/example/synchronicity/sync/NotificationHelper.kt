@@ -1,0 +1,130 @@
+package com.example.synchronicity.sync
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.example.synchronicity.MainActivity
+import com.example.synchronicity.R
+import java.util.Locale
+
+/**
+ * Manages notification channels and displays foreground progress & completion summary notifications.
+ */
+class NotificationHelper(private val context: Context) {
+
+    /** Creates the progress and results notification channels if they do not exist yet. */
+    fun ensureChannels() {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+
+        val resultsChannel = NotificationChannel(
+            CHANNEL_SYNC_RESULTS,
+            "Výsledky synchronizace",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = "Oznámení o nových zálohovaných nebo promazaných souborech"
+        }
+
+        val progressChannel = NotificationChannel(
+            CHANNEL_SYNC_PROGRESS,
+            "Průběh synchronizace",
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = "Průběžný stav přenosu souborů na pozadí"
+        }
+
+        manager.createNotificationChannel(resultsChannel)
+        manager.createNotificationChannel(progressChannel)
+    }
+
+    /** Builds an ongoing notification required when WorkManager runs in expedited/foreground mode. */
+    fun buildForegroundNotification(message: String = "Probíhá zálohování souborů na SMB server…"): Notification {
+        ensureChannels()
+        return NotificationCompat.Builder(context, CHANNEL_SYNC_PROGRESS)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("Synchronicity")
+            .setContentText(message)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(createMainPendingIntent())
+            .build()
+    }
+
+    /**
+     * Shows a summary notification when at least one file was uploaded or deleted.
+     * Silently skips if nothing changed or [Manifest.permission.POST_NOTIFICATIONS] is denied.
+     */
+    fun showSyncCompletedNotification(
+        uploadedCount: Int,
+        deletedCount: Int,
+        uploadedBytes: Long
+    ) {
+        if (uploadedCount == 0 && deletedCount == 0) return
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        ensureChannels()
+
+        val parts = mutableListOf<String>()
+        if (uploadedCount > 0) {
+            parts.add("Zálohováno $uploadedCount souborů (${formatSize(uploadedBytes)})")
+        }
+        if (deletedCount > 0) {
+            parts.add("Smazáno $deletedCount starých souborů")
+        }
+        val body = parts.joinToString(" • ")
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_SYNC_RESULTS)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("Synchronizace dokončena")
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setAutoCancel(true)
+            .setContentIntent(createMainPendingIntent())
+            .build()
+
+        runCatching {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_RESULT, notification)
+        }
+    }
+
+    private fun createMainPendingIntent(): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        return PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    companion object {
+        const val CHANNEL_SYNC_RESULTS = "sync_results"
+        const val CHANNEL_SYNC_PROGRESS = "sync_progress"
+        const val NOTIFICATION_ID_FOREGROUND = 1001
+        const val NOTIFICATION_ID_RESULT = 1002
+
+        /** Formats a byte count into a human-readable B / KB / MB / GB string. */
+        fun formatSize(bytes: Long): String {
+            if (bytes < 1024L) return "$bytes B"
+            val kb = bytes / 1024.0
+            if (kb < 1024.0) return String.format(Locale.getDefault(), "%.1f KB", kb)
+            val mb = kb / 1024.0
+            if (mb < 1024.0) return String.format(Locale.getDefault(), "%.1f MB", mb)
+            val gb = mb / 1024.0
+            return String.format(Locale.getDefault(), "%.2f GB", gb)
+        }
+    }
+}

@@ -1,0 +1,25 @@
+# Project-specific R8 keep rules for Synchronicity.
+# AGP automatically combines all *.keep files in src/main/keepRules when building release artifacts.
+
+# Keep kotlinx.serialization serializers & @Serializable data models (FolderMapping, MediaFilter, SortMode).
+-keepattributes *Annotation*, InnerClasses
+-keep,includedescriptorclasses class com.example.synchronicity.data.model.**$$serializer { *; }
+-keepclassmembers class com.example.synchronicity.data.model.** {
+    *** Companion;
+}
+-keepclassmembers @kotlinx.serialization.Serializable class * {
+    static final kotlinx.serialization.KSerializer serializer(...);
+}
+
+# Keep SMBJ / Rapid7 DCE-RPC / BouncyCastle classes accessed via reflection or ServiceLoader.
+-keep class com.hierynomus.** { *; }
+-keep class com.rapid7.** { *; }
+-keep class org.bouncycastle.** { *; }
+
+# Suppress harmless missing-class warnings for optional desktop/JNA/logging backends in SMBJ & dependencies.
+-dontwarn org.slf4j.**
+-dontwarn javax.naming.**
+-dontwarn javax.security.**
+-dontwarn java.lang.management.**
+-dontwarn org.ietf.jgss.**
+-dontwarn org.bouncycastle.**

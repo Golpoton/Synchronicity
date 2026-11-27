@@ -1,0 +1,31 @@
+# Gradle & build outputs
+*.iml
+.gradle
+.kotlin/
+/build
+**/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+
+# Local environment & Android Studio user state
+/local.properties
+local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+/.idea/deploymentTargetSelector.xml
+
+# Signing keys & secrets (NEVER commit to Git!)
+*.jks
+*.keystore
+keystore.properties
+
+# OS generated files
+.DS_Store
+Thumbs.db
