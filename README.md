@@ -37,7 +37,7 @@ Follow these steps if you just want to install **Synchronicity** on your Android
 
 ### Step 1: Download the APK
 1. Open the **[Releases](../../releases)** page of this GitHub repository on your phone.
-2. Download the latest `.apk` file (for example `Synchronicity-v1.0.0.apk` or `app-release.apk`).
+2. Download the latest `.apk` file (for example `Synchronicity-v1.0.0.apk`).
 
 ### Step 2: Allow Installation from Unknown Sources
 Because the APK is installed outside Google Play, Android will ask you to allow installing apps from your browser or file manager:
