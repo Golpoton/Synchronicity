@@ -356,4 +356,7 @@
     <string name="storage_internal_prefix">Interno: %1$s</string>
     <string name="storage_sd_root">SD (%1$s)</string>
     <string name="storage_sd_prefix">SD (%1$s): %2$s</string>
+
+    <!-- App Version -->
+    <string name="settings_app_version">Versión %1$s</string>
 </resources>

@@ -3,8 +3,8 @@
 
 # Keep kotlinx.serialization serializers & @Serializable data models (FolderMapping, MediaFilter, SortMode).
 -keepattributes *Annotation*, InnerClasses
--keep,includedescriptorclasses class com.example.synchronicity.data.model.**$$serializer { *; }
--keepclassmembers class com.example.synchronicity.data.model.** {
+-keep,includedescriptorclasses class com.golpoton.synchronicity.data.model.**$$serializer { *; }
+-keepclassmembers class com.golpoton.synchronicity.data.model.** {
     *** Companion;
 }
 -keepclassmembers @kotlinx.serialization.Serializable class * {

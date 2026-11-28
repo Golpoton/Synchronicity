@@ -81,7 +81,7 @@ Follow these steps if you want to modify the source code, add features, or build
 ### Project Structure
 
 ```text
-app/src/main/java/com/example/synchronicity/
+app/src/main/java/com/golpoton/synchronicity/
 ├── MainActivity.kt                  # Entry point, permission dialogs & top-level navigation
 ├── SynchronicityApp.kt              # Application container & notification channel init
 ├── data/
@@ -142,12 +142,21 @@ Release signing credentials are **never committed to Git** (they are listed in [
 ./gradlew :app:testDebugUnitTest
 ```
 
+### Versioning
+
+Synchronicity uses standard Android + Semantic Versioning (`MAJOR.MINOR.PATCH`) configured in [`app/build.gradle.kts`](app/build.gradle.kts):
+- **`versionName`** (currently `1.0.0`): human-readable version shown in Android App Info and at the bottom of **Settings**.
+  - `MAJOR` — breaking changes or major rewrites
+  - `MINOR` — new features (backward compatible)
+  - `PATCH` — bug fixes and small improvements
+- **`versionCode`** (currently `1`): internal integer incremented by `+1` on every release (`1`, `2`, `3`, …) so Android allows updating over an older installed APK.
+
 ### Localization (`en`, `cs`, `de`, `es`)
 - Default/fallback resources live in [`app/src/main/res/values/strings.xml`](app/src/main/res/values/strings.xml) (`unqualifiedResLocale=en` in [`resources.properties`](app/src/main/res/resources.properties)). Any unsupported system language automatically falls back to **English**.
 - Translations live in `values-cs/`, `values-de/`, and `values-es/`.
 - To add another language:
   1. Add `app/src/main/res/values-<lang>/strings.xml`.
-  2. Register the language code in `androidResources.localeFilters` in [`app/build.gradle.kts`](app/build.gradle.kts), [`AppLanguage`](app/src/main/java/com/example/synchronicity/data/model/SyncSettings.kt), [`LocaleHelper.kt`](app/src/main/java/com/example/synchronicity/sync/LocaleHelper.kt), and [`SettingsScreen.kt`](app/src/main/java/com/example/synchronicity/ui/screens/SettingsScreen.kt).
+  2. Register the language code in `androidResources.localeFilters` in [`app/build.gradle.kts`](app/build.gradle.kts), [`AppLanguage`](app/src/main/java/com/golpoton/synchronicity/data/model/SyncSettings.kt), [`LocaleHelper.kt`](app/src/main/java/com/golpoton/synchronicity/sync/LocaleHelper.kt), and [`SettingsScreen.kt`](app/src/main/java/com/golpoton/synchronicity/ui/screens/SettingsScreen.kt).
 
 ---
 

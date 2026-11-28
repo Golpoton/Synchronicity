@@ -17,7 +17,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.example.synchronicity"
+    namespace = "com.golpoton.synchronicity"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -25,10 +25,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.synchronicity"
+        applicationId = "com.golpoton.synchronicity"
         // Android 13+ required for modern Wi-Fi/storage/notification permission model.
         minSdk = 33
         targetSdk = 37
+        // Increment versionCode by +1 for every public release; follow SemVer (MAJOR.MINOR.PATCH) for versionName.
         versionCode = 1
         versionName = "1.0.0"
 
@@ -71,6 +72,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {
