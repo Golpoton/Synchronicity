@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Environment
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
+import com.example.synchronicity.R
 import java.io.File
 
 /** Describes a mounted storage volume (internal shared storage or removable SD card). */
@@ -28,8 +29,9 @@ object StoragePathHelper {
             val dir = vol.directory ?: return@mapNotNull null
             if (!dir.exists()) return@mapNotNull null
             val label = when {
-                vol.isPrimary -> "Interní úložiště"
-                vol.isRemovable -> vol.getDescription(context).takeIf { it.isNotBlank() } ?: "SD karta"
+                vol.isPrimary -> context.getString(R.string.storage_internal)
+                vol.isRemovable -> vol.getDescription(context).takeIf { it.isNotBlank() }
+                    ?: context.getString(R.string.storage_sd_card)
                 else -> vol.getDescription(context).takeIf { it.isNotBlank() } ?: dir.name
             }
             StorageRootInfo(
@@ -40,7 +42,13 @@ object StoragePathHelper {
         }
         if (roots.isNotEmpty()) return roots
         val primary = Environment.getExternalStorageDirectory()
-        return listOf(StorageRootInfo(label = "Interní úložiště", rootDir = primary, isRemovable = false))
+        return listOf(
+            StorageRootInfo(
+                label = context.getString(R.string.storage_internal),
+                rootDir = primary,
+                isRemovable = false
+            )
+        )
     }
 
     /**
@@ -72,15 +80,38 @@ object StoragePathHelper {
     }
 
     /**
-     * Formats an absolute local path into a clean UI label.
+     * Formats an absolute local path into a clean localized UI label.
      * Safe to call inside Compose Previews where `Environment.getExternalStorageDirectory()` throws.
+     */
+    fun formatDisplayPath(context: Context, path: String): String {
+        val primaryPrefix = runCatching { Environment.getExternalStorageDirectory().absolutePath }
+            .getOrDefault("/storage/emulated/0")
+        if (path == primaryPrefix) return context.getString(R.string.storage_internal)
+        if (path.startsWith("$primaryPrefix/")) {
+            return context.getString(R.string.storage_internal_prefix, path.removePrefix("$primaryPrefix/"))
+        }
+        val match = Regex("^/storage/([^/]+)(?:/(.*))?$").find(path)
+        if (match != null) {
+            val vol = match.groupValues[1]
+            val rest = match.groupValues[2]
+            return if (rest.isBlank()) {
+                context.getString(R.string.storage_sd_root, vol)
+            } else {
+                context.getString(R.string.storage_sd_prefix, vol, rest)
+            }
+        }
+        return path
+    }
+
+    /**
+     * Fallback non-context formatter for non-UI callers.
      */
     fun formatDisplayPath(path: String): String {
         val primaryPrefix = runCatching { Environment.getExternalStorageDirectory().absolutePath }
             .getOrDefault("/storage/emulated/0")
-        if (path == primaryPrefix) return "Interní úložiště"
+        if (path == primaryPrefix) return "Internal storage"
         if (path.startsWith("$primaryPrefix/")) {
-            return "Interní: ${path.removePrefix("$primaryPrefix/")}"
+            return "Internal: ${path.removePrefix("$primaryPrefix/")}"
         }
         val match = Regex("^/storage/([^/]+)(?:/(.*))?$").find(path)
         if (match != null) {

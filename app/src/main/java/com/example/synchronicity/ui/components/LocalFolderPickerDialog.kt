@@ -39,7 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.synchronicity.R
 import com.example.synchronicity.sync.StoragePathHelper
 import java.io.File
 
@@ -98,7 +100,7 @@ fun LocalFolderPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Vyberte složku v telefonu") },
+        title = { Text(stringResource(R.string.local_picker_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -107,13 +109,13 @@ fun LocalFolderPickerDialog(
             ) {
                 if (!hasStoragePermission) {
                     Text(
-                        text = "Pro procházení složek a bezpečné automatické mazání je potřeba povolit Přístup ke všem souborům.",
+                        text = stringResource(R.string.local_picker_perm_required),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(onClick = onRequestStoragePermission) {
-                        Text("Povolit přístup k souborům")
+                        Text(stringResource(R.string.home_perm_storage_btn))
                     }
                 } else {
                     // Storage volume switcher (Internal storage + SD cards)
@@ -161,11 +163,14 @@ fun LocalFolderPickerDialog(
                                     }
                                 }
                             ) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Zpět")
+                                Icon(
+                                    Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = stringResource(R.string.nav_back)
+                                )
                             }
                         }
                         Text(
-                            text = StoragePathHelper.formatDisplayPath(currentDir.absolutePath),
+                            text = StoragePathHelper.formatDisplayPath(context, currentDir.absolutePath),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -173,7 +178,7 @@ fun LocalFolderPickerDialog(
 
                     if (subfolders.isEmpty()) {
                         Text(
-                            text = "Žádné další podsložky.",
+                            text = stringResource(R.string.local_picker_no_subfolders),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 12.dp)
@@ -205,13 +210,13 @@ fun LocalFolderPickerDialog(
         confirmButton = {
             if (hasStoragePermission) {
                 Button(onClick = { onSelectFolder(currentDir.absolutePath) }) {
-                    Text("Vybrat tuto složku")
+                    Text(stringResource(R.string.local_picker_select_btn))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Zrušit")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

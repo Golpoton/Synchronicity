@@ -5,6 +5,7 @@ import android.media.MediaScannerConnection
 import android.net.wifi.WifiManager
 import android.os.Environment
 import android.os.PowerManager
+import com.example.synchronicity.R
 import com.example.synchronicity.data.local.SettingsRepository
 import com.example.synchronicity.data.local.SyncedFileDao
 import com.example.synchronicity.data.local.SyncedFileEntity
@@ -46,7 +47,7 @@ private enum class PendingMediaKind {
     OTHER
 }
 
-private class SyncPausedException : CancellationException("Synchronizace pozastavena uživatelem.")
+private class SyncPausedException(message: String) : CancellationException(message)
 
 /**
  * Core synchronization orchestrator.
@@ -78,7 +79,7 @@ class SyncEngine(
         if (_progressState.value.isRunning) {
             _progressState.value = _progressState.value.copy(
                 isPauseRequested = true,
-                phaseText = "Pozastavuji synchronizaci…"
+                phaseText = context.getString(R.string.sync_pausing)
             )
         }
     }
@@ -117,7 +118,7 @@ class SyncEngine(
                 settingsRepository.recordSyncResult(
                     timestampMs = now,
                     status = SyncResultStatus.PAUSED,
-                    message = "Synchronizace je pozastavena.",
+                    message = context.getString(R.string.sync_is_paused),
                     syncedCount = 0,
                     deletedCount = 0,
                     syncedBytes = 0L
@@ -127,7 +128,7 @@ class SyncEngine(
 
             // 1. Verify "All Files Access" permission
             if (!Environment.isExternalStorageManager()) {
-                val msg = "Chybí oprávnění Přístup ke všem souborům."
+                val msg = context.getString(R.string.sync_missing_storage_perm)
                 settingsRepository.recordSyncResult(now, SyncResultStatus.SKIPPED_PERMISSION, msg, 0, 0, 0L)
                 return@withContext SyncResultStatus.SKIPPED_PERMISSION
             }
@@ -137,7 +138,7 @@ class SyncEngine(
                 it.enabled && it.effectiveShareName(settings.smbConfig.shareName).isNotBlank()
             }
             if (settings.smbConfig.host.isBlank() || enabledMappings.isEmpty()) {
-                val msg = "Nastavte SMB server a alespoň jednu synchronizovanou složku."
+                val msg = context.getString(R.string.sync_missing_config)
                 settingsRepository.recordSyncResult(now, SyncResultStatus.SKIPPED_NO_CONFIG, msg, 0, 0, 0L)
                 return@withContext SyncResultStatus.SKIPPED_NO_CONFIG
             }
@@ -146,29 +147,29 @@ class SyncEngine(
             when (val netCheck = networkMonitor.checkSyncNetworkEligibility(settings)) {
                 NetworkCheckResult.Allowed -> Unit
                 NetworkCheckResult.NotOnLocalNetwork -> {
-                    val msg = "Telefon není připojen k místní Wi-Fi/LAN síti."
+                    val msg = context.getString(R.string.sync_not_on_local_network)
                     if (isManual) {
                         settingsRepository.recordSyncResult(now, SyncResultStatus.SKIPPED_NETWORK, msg, 0, 0, 0L)
                     }
                     return@withContext SyncResultStatus.SKIPPED_NETWORK
                 }
                 NetworkCheckResult.LocationServiceDisabled -> {
-                    val msg = "Pro ověření domácí Wi-Fi (SSID) musí být v telefonu zapnutá Poloha (GPS)."
+                    val msg = context.getString(R.string.sync_location_disabled)
                     if (isManual) {
                         settingsRepository.recordSyncResult(now, SyncResultStatus.SKIPPED_PERMISSION, msg, 0, 0, 0L)
                     }
                     return@withContext SyncResultStatus.SKIPPED_PERMISSION
                 }
                 NetworkCheckResult.LocationPermissionRequired -> {
-                    val msg = "Pro ověření domácí Wi-Fi (SSID) chybí oprávnění k poloze."
+                    val msg = context.getString(R.string.sync_location_perm_missing)
                     if (isManual) {
                         settingsRepository.recordSyncResult(now, SyncResultStatus.SKIPPED_PERMISSION, msg, 0, 0, 0L)
                     }
                     return@withContext SyncResultStatus.SKIPPED_PERMISSION
                 }
                 is NetworkCheckResult.WrongWifiSsid -> {
-                    val actual = netCheck.currentSsid ?: "neznámá Wi-Fi"
-                    val msg = "Připojeno k '$actual', čeká se na domácí '${netCheck.expectedSsid}'."
+                    val actual = netCheck.currentSsid ?: context.getString(R.string.sync_unknown_wifi)
+                    val msg = context.getString(R.string.sync_wrong_wifi, actual, netCheck.expectedSsid)
                     if (isManual) {
                         settingsRepository.recordSyncResult(now, SyncResultStatus.SKIPPED_NETWORK, msg, 0, 0, 0L)
                     }
@@ -178,7 +179,7 @@ class SyncEngine(
 
             _progressState.value = SyncProgressState(
                 isRunning = true,
-                phaseText = "Skenování lokálních souborů…"
+                phaseText = context.getString(R.string.sync_scanning_files)
             )
 
             // Group mappings by target SMB share so each share reuses a single SMB session
@@ -257,7 +258,11 @@ class SyncEngine(
                 _progressState.value = SyncProgressState(
                     isRunning = true,
                     isPauseRequested = pauseRequested.get(),
-                    phaseText = "Připravuji přenos ($totalPending souborů)…",
+                    phaseText = context.resources.getQuantityString(
+                        R.plurals.sync_preparing_transfer,
+                        totalPending,
+                        totalPending
+                    ),
                     processedCount = 0,
                     totalCount = totalPending,
                     remainingPhotos = remainingPhotos,
@@ -294,7 +299,7 @@ class SyncEngine(
                 val shareHandleResult = smbClientManager.openShareSession(settings.smbConfig, shareOverride = shareName)
                 if (shareHandleResult.isFailure) {
                     val err = shareHandleResult.exceptionOrNull()?.localizedMessage
-                        ?: "Nepodařilo se připojit k SMB sdílení '$shareName'."
+                        ?: context.getString(R.string.sync_share_connect_error, shareName)
                     settingsRepository.recordSyncResult(now, SyncResultStatus.ERROR, err, uploadedCount, deletedCount, uploadedBytes)
                     return@withContext SyncResultStatus.ERROR
                 }
@@ -311,7 +316,12 @@ class SyncEngine(
                         _progressState.value = SyncProgressState(
                             isRunning = true,
                             isPauseRequested = pauseRequested.get(),
-                            phaseText = "Nahrávání ($globalProcessed/$totalPending) → $shareName",
+                            phaseText = context.getString(
+                                R.string.sync_uploading_progress,
+                                globalProcessed,
+                                totalPending,
+                                shareName
+                            ),
                             currentFile = item.file.name,
                             processedCount = globalProcessed - 1,
                             totalCount = totalPending,
@@ -412,7 +422,7 @@ class SyncEngine(
                     if (settings.autoDeleteEnabled) {
                         _progressState.value = SyncProgressState(
                             isRunning = true,
-                            phaseText = "Kontrola starých zálohovaných souborů ($shareName)…"
+                            phaseText = context.getString(R.string.sync_checking_old_files, shareName)
                         )
                         val cutoffMs = System.currentTimeMillis() - (settings.autoDeleteAfterDays * 86_400_000L)
                         val pathsToRescan = mutableListOf<String>()
@@ -498,7 +508,7 @@ class SyncEngine(
                     message = if (pausedByUser) {
                         buildPausedMessage(uploadedCount, uploadedBytes)
                     } else {
-                        "Synchronizace byla přerušena systémem, bude pokračovat automaticky."
+                        context.getString(R.string.sync_interrupted_by_system)
                     },
                     syncedCount = uploadedCount,
                     deletedCount = deletedCount,
@@ -507,7 +517,7 @@ class SyncEngine(
             }
             throw ce
         } catch (t: Throwable) {
-            val err = t.localizedMessage ?: "Neočekávaná chyba při synchronizaci."
+            val err = t.localizedMessage ?: context.getString(R.string.sync_unexpected_error)
             settingsRepository.recordSyncResult(
                 timestampMs = System.currentTimeMillis(),
                 status = SyncResultStatus.ERROR,
@@ -531,7 +541,7 @@ class SyncEngine(
 
     private suspend fun checkPauseOrCancel() {
         if (pauseRequested.get()) {
-            throw SyncPausedException()
+            throw SyncPausedException(context.getString(R.string.sync_paused_by_user))
         }
         currentCoroutineContext().ensureActive()
     }
@@ -556,7 +566,9 @@ class SyncEngine(
                     }
                 }
                 .forEach { file ->
-                    if (pauseRequested.get()) throw SyncPausedException()
+                    if (pauseRequested.get()) {
+                        throw SyncPausedException(context.getString(R.string.sync_paused_by_user))
+                    }
                     val existing = syncedFileDao.findByLocalPathAndMapping(file.absolutePath, mapping.id)
                     val alreadySynced = existing != null &&
                         existing.verifiedOnServer &&
@@ -593,21 +605,40 @@ class SyncEngine(
     ): String {
         return when {
             uploadedCount == 0 && deletedCount == 0 ->
-                "Všechna data jsou aktuální, žádný nový soubor."
+                context.getString(R.string.sync_result_up_to_date)
             uploadedCount > 0 && deletedCount > 0 ->
-                "Nahráno $uploadedCount (${NotificationHelper.formatSize(uploadedBytes)}), smazáno $deletedCount starých."
+                context.getString(
+                    R.string.sync_result_uploaded_and_deleted,
+                    uploadedCount,
+                    NotificationHelper.formatSize(uploadedBytes),
+                    deletedCount
+                )
             uploadedCount > 0 ->
-                "Nahráno $uploadedCount souborů (${NotificationHelper.formatSize(uploadedBytes)})."
+                context.resources.getQuantityString(
+                    R.plurals.sync_result_uploaded_only,
+                    uploadedCount,
+                    uploadedCount,
+                    NotificationHelper.formatSize(uploadedBytes)
+                )
             else ->
-                "Smazáno $deletedCount starých zálohovaných souborů."
+                context.resources.getQuantityString(
+                    R.plurals.sync_result_deleted_only,
+                    deletedCount,
+                    deletedCount
+                )
         }
     }
 
     private fun buildPausedMessage(uploadedCount: Int, uploadedBytes: Long): String {
         return if (uploadedCount > 0) {
-            "Synchronizace pozastavena (nahráno $uploadedCount souborů, ${NotificationHelper.formatSize(uploadedBytes)})."
+            context.resources.getQuantityString(
+                R.plurals.sync_result_paused_uploaded,
+                uploadedCount,
+                uploadedCount,
+                NotificationHelper.formatSize(uploadedBytes)
+            )
         } else {
-            "Synchronizace pozastavena uživatelem."
+            context.getString(R.string.sync_paused_by_user)
         }
     }
 

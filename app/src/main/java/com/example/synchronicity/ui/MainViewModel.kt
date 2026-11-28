@@ -9,7 +9,9 @@ import android.os.PowerManager
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.synchronicity.R
 import com.example.synchronicity.SynchronicityApp
+import com.example.synchronicity.data.model.AppLanguage
 import com.example.synchronicity.data.model.AppSettings
 import com.example.synchronicity.data.model.DiscoveredServer
 import com.example.synchronicity.data.model.FolderMapping
@@ -18,6 +20,7 @@ import com.example.synchronicity.data.model.SyncFrequencyMode
 import com.example.synchronicity.data.model.ThemeMode
 import com.example.synchronicity.data.smb.SmbDirectoryEntry
 import com.example.synchronicity.data.smb.SmbShareInfo
+import com.example.synchronicity.sync.LocaleHelper
 import com.example.synchronicity.sync.SyncProgressState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +39,8 @@ data class EnvironmentStatus(
     val isLocationServiceEnabled: Boolean = false,
     val isIgnoringBatteryOptimizations: Boolean = false,
     val isOnWifi: Boolean = false,
-    val currentWifiSsid: String? = null
+    val currentWifiSsid: String? = null,
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM
 )
 
 /** Transient UI state for testing an SMB server connection in Settings. */
@@ -139,6 +143,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
             val isOnWifi = container.networkMonitor.isOnWifiOrEthernet()
             val ssid = container.networkMonitor.getCurrentWifiSsid()
+            val appLanguage = LocaleHelper.getSelectedLanguage(app)
 
             _environment.value = EnvironmentStatus(
                 hasStoragePermission = hasStorage,
@@ -148,7 +153,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 isLocationServiceEnabled = isLocEnabled,
                 isIgnoringBatteryOptimizations = ignoringBattery,
                 isOnWifi = isOnWifi,
-                currentWifiSsid = ssid
+                currentWifiSsid = ssid,
+                appLanguage = appLanguage
             )
         }
     }
@@ -190,7 +196,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Tests connectivity and authentication against the given [SmbConfig]. */
     fun testSmbConnection(config: SmbConfig) {
         viewModelScope.launch {
-            _smbTestState.value = SmbTestState(isTesting = true, message = "Testuji připojení…")
+            _smbTestState.value = SmbTestState(
+                isTesting = true,
+                message = app.getString(R.string.smb_test_in_progress)
+            )
             val result = container.smbClientManager.testConnection(config)
             _smbTestState.value = result.fold(
                 onSuccess = { msg -> SmbTestState(isTesting = false, isSuccess = true, message = msg) },
@@ -198,7 +207,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     SmbTestState(
                         isTesting = false,
                         isSuccess = false,
-                        message = err.localizedMessage ?: "Připojení selhalo."
+                        message = err.localizedMessage ?: app.getString(R.string.smb_test_failed)
                     )
                 }
             )
@@ -262,7 +271,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             isLoading = false,
                             currentShare = "",
                             currentPath = "",
-                            error = err.localizedMessage ?: "Nepodařilo se načíst sdílené složky na serveru."
+                            error = err.localizedMessage ?: app.getString(R.string.smb_error_list_shares)
                         )
                     }
                 )
@@ -290,7 +299,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             currentShare = cleanShare,
                             currentPath = relativePath,
                             entries = emptyList(),
-                            error = err.localizedMessage ?: "Nepodařilo se načíst obsah složky."
+                            error = err.localizedMessage ?: app.getString(R.string.smb_error_list_entries)
                         )
                     }
                 )
@@ -311,7 +320,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 _smbBrowserState.value = _smbBrowserState.value.copy(
                     isLoading = false,
-                    error = created.exceptionOrNull()?.localizedMessage ?: "Složku se nepodařilo vytvořit."
+                    error = created.exceptionOrNull()?.localizedMessage
+                        ?: app.getString(R.string.smb_error_create_folder)
                 )
             }
         }
@@ -381,5 +391,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             container.settingsRepository.updateThemeMode(mode)
         }
+    }
+
+    fun updateAppLanguage(language: AppLanguage) {
+        LocaleHelper.setAppLanguage(app, language)
+        _environment.value = _environment.value.copy(appLanguage = language)
     }
 }

@@ -17,6 +17,15 @@ enum class ThemeMode {
     DARK
 }
 
+/** User-selectable application display language preference. */
+enum class AppLanguage {
+    SYSTEM,
+    EN,
+    CS,
+    DE,
+    ES
+}
+
 /** Outcome of the most recent synchronization attempt. */
 enum class SyncResultStatus {
     NEVER,

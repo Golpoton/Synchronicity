@@ -26,18 +26,18 @@ class NotificationHelper(private val context: Context) {
 
         val resultsChannel = NotificationChannel(
             CHANNEL_SYNC_RESULTS,
-            "Výsledky synchronizace",
+            context.getString(R.string.notif_channel_results_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Oznámení o nových zálohovaných nebo promazaných souborech"
+            description = context.getString(R.string.notif_channel_results_desc)
         }
 
         val progressChannel = NotificationChannel(
             CHANNEL_SYNC_PROGRESS,
-            "Průběh synchronizace",
+            context.getString(R.string.notif_channel_progress_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Průběžný stav přenosu souborů na pozadí"
+            description = context.getString(R.string.notif_channel_progress_desc)
         }
 
         manager.createNotificationChannel(resultsChannel)
@@ -46,7 +46,7 @@ class NotificationHelper(private val context: Context) {
 
     /** Builds an ongoing notification required when WorkManager runs in expedited/foreground mode. */
     fun buildForegroundNotification(
-        message: String = "Probíhá zálohování souborů na SMB server…",
+        message: String = context.getString(R.string.notif_fg_default_msg),
         processed: Int = 0,
         total: Int = 0
     ): Notification {
@@ -61,7 +61,7 @@ class NotificationHelper(private val context: Context) {
             .setContentIntent(createMainPendingIntent())
             .addAction(
                 android.R.drawable.ic_media_pause,
-                "Pozastavit",
+                context.getString(R.string.notif_action_pause),
                 createPausePendingIntent()
             )
 
@@ -80,7 +80,7 @@ class NotificationHelper(private val context: Context) {
         ) {
             return
         }
-        val text = if (currentFile.isNotBlank()) currentFile else "Probíhá zálohování souborů…"
+        val text = if (currentFile.isNotBlank()) currentFile else context.getString(R.string.notif_fg_backing_up)
         val notification = buildForegroundNotification(
             message = text,
             processed = processed,
@@ -111,16 +111,29 @@ class NotificationHelper(private val context: Context) {
 
         val parts = mutableListOf<String>()
         if (uploadedCount > 0) {
-            parts.add("Zálohováno $uploadedCount souborů (${formatSize(uploadedBytes)})")
+            parts.add(
+                context.resources.getQuantityString(
+                    R.plurals.notif_done_uploaded,
+                    uploadedCount,
+                    uploadedCount,
+                    formatSize(uploadedBytes)
+                )
+            )
         }
         if (deletedCount > 0) {
-            parts.add("Smazáno $deletedCount starých souborů")
+            parts.add(
+                context.resources.getQuantityString(
+                    R.plurals.notif_done_deleted,
+                    deletedCount,
+                    deletedCount
+                )
+            )
         }
         val body = parts.joinToString(" • ")
 
         val notification = NotificationCompat.Builder(context, CHANNEL_SYNC_RESULTS)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Synchronizace dokončena")
+            .setContentTitle(context.getString(R.string.notif_done_title))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)

@@ -31,7 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.synchronicity.R
 import com.example.synchronicity.data.model.DiscoveredServer
 import com.example.synchronicity.data.model.DiscoverySource
 
@@ -58,9 +60,12 @@ fun ServerDiscoveryDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Hledat SMB v síti")
+                Text(stringResource(R.string.discovery_title))
                 IconButton(onClick = onRefresh) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Znovu prohledat")
+                    Icon(
+                        Icons.Rounded.Refresh,
+                        contentDescription = stringResource(R.string.discovery_rescan)
+                    )
                 }
             }
         },
@@ -78,7 +83,7 @@ fun ServerDiscoveryDialog(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                         Text(
-                            text = "Prohledávám mDNS a lokální síť (port 445)…",
+                            text = stringResource(R.string.discovery_scanning),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -87,7 +92,7 @@ fun ServerDiscoveryDialog(
 
                 if (servers.isEmpty() && !isDiscovering) {
                     Text(
-                        text = "Žádný SMB server nebyl automaticky nalezen. Zkontrolujte připojení k domácí Wi-Fi nebo zadejte adresu ručně.",
+                        text = stringResource(R.string.discovery_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -129,7 +134,7 @@ fun ServerDiscoveryDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Zavřít")
+                Text(stringResource(R.string.action_close))
             }
         }
     )

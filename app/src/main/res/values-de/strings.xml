@@ -1,0 +1,347 @@
+<resources>
+    <string name="app_name">Synchronicity</string>
+
+    <!-- Navigation & Common Actions -->
+    <string name="nav_back">Zurück</string>
+    <string name="nav_overview">Übersicht</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="title_settings">Einstellungen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_close">Schließen</string>
+    <string name="action_done">Fertig</string>
+    <string name="action_edit">Bearbeiten</string>
+    <string name="action_remove">Entfernen</string>
+    <string name="action_refresh">Aktualisieren</string>
+    <string name="action_decrease">Verringern</string>
+    <string name="action_increase">Erhöhen</string>
+
+    <!-- Home Screen -->
+    <string name="home_last_successful_sync">Letzte erfolgreiche Synchronisierung</string>
+    <string name="home_never_synced">Noch nicht synchronisiert</string>
+    <string name="home_eta_calculating">berechne…</string>
+    <string name="home_remaining_eta">Verbleibend: %1$s • Geschätzt: %2$s</string>
+    <string name="home_pausing_sync">Wird pausiert…</string>
+    <string name="home_pause_sync">Synchronisierung pausieren</string>
+    <string name="home_resume_sync">Synchronisierung fortsetzen</string>
+    <string name="home_sync_now">Jetzt synchronisieren</string>
+    <string name="home_synced_folders">Synchronisierte Ordner</string>
+    <string name="home_configure">Einrichten</string>
+    <string name="home_not_configured_title">App ist noch nicht eingerichtet</string>
+    <string name="home_no_folders_title">Noch keine Ordner hinzugefügt</string>
+    <string name="home_empty_setup_hint">Öffnen Sie die Einstellungen, um einen Server und Sicherungsordner hinzuzufügen.</string>
+    <string name="home_open_settings">Einstellungen öffnen</string>
+
+    <string name="home_status_running">Synchronisierung läuft</string>
+    <string name="home_status_paused">Pausiert</string>
+    <string name="home_status_missing_permissions">Berechtigungen fehlen</string>
+    <string name="home_status_needs_setup">Einrichtung erforderlich</string>
+    <string name="home_status_last_failed">Letzter Versuch fehlgeschlagen</string>
+    <string name="home_status_all_good">Alles aktuell</string>
+    <string name="home_status_ready">Bereit zur Sicherung</string>
+
+    <string name="home_perm_banner_title">Fehlende Berechtigungen</string>
+    <string name="home_perm_storage_desc">Erteilen Sie Zugriff auf alle Dateien, um Fotos zu lesen und alte gesicherte Dateien sicher zu entfernen.</string>
+    <string name="home_perm_storage_btn">Dateizugriff erlauben</string>
+    <string name="home_perm_notif_desc">Erlauben Sie Benachrichtigungen, damit die App abgeschlossene Sicherungen melden kann.</string>
+    <string name="home_perm_notif_btn">Benachrichtigungen erlauben</string>
+
+    <string name="home_network_offline_wifi">Nicht im WLAN</string>
+    <string name="home_network_wifi_active">WLAN aktiv</string>
+
+    <string name="home_folder_status_paused">Pausiert</string>
+    <string name="home_folder_status_ok">In Ordnung</string>
+    <string name="home_folder_status_attention">Aufmerksamkeit erforderlich</string>
+    <string name="home_folder_local_missing">Ordner existiert derzeit nicht auf dem Gerät</string>
+
+    <plurals name="remaining_photos">
+        <item quantity="one">%d Foto</item>
+        <item quantity="other">%d Fotos</item>
+    </plurals>
+    <plurals name="remaining_videos">
+        <item quantity="one">%d Video</item>
+        <item quantity="other">%d Videos</item>
+    </plurals>
+    <plurals name="remaining_other_files">
+        <item quantity="one">%d Datei</item>
+        <item quantity="other">%d Dateien</item>
+    </plurals>
+
+    <!-- Settings Hub & Sections -->
+    <string name="settings_section_server">Server (NAS / SMB)</string>
+    <string name="settings_section_folders">Synchronisierte Ordner</string>
+    <string name="settings_section_schedule">Synchronisierungsintervall</string>
+    <string name="settings_section_wifi">Heim-WLAN</string>
+    <string name="settings_section_auto_delete">Automatisches Löschen</string>
+    <string name="settings_section_appearance">Erscheinungsbild</string>
+    <string name="settings_section_language">Sprache</string>
+    <string name="settings_section_permissions">App-Berechtigungen</string>
+
+    <string name="settings_cat_backup_server">SICHERUNG &amp; SERVER</string>
+    <string name="settings_cat_sync_rules">SYNCHRONISIERUNGSREGELN</string>
+    <string name="settings_cat_app">ANWENDUNG</string>
+
+    <string name="settings_val_not_configured">Nicht eingerichtet</string>
+    <string name="settings_val_none_folders">Keine</string>
+    <plurals name="settings_val_active_folders">
+        <item quantity="one">%d aktiv</item>
+        <item quantity="other">%d aktiv</item>
+    </plurals>
+    <string name="settings_val_every_hours">Alle %1$d Std.</string>
+    <string name="settings_val_after_photo">Nach Foto (+%1$d Min.)</string>
+    <string name="settings_val_wifi_not_set">Nicht festgelegt</string>
+    <string name="settings_val_wifi_any">Jedes WLAN</string>
+    <plurals name="settings_val_after_days">
+        <item quantity="one">Nach %d Tag</item>
+        <item quantity="other">Nach %d Tagen</item>
+    </plurals>
+    <string name="settings_val_disabled">Aus</string>
+    <string name="settings_val_theme_system">System</string>
+    <string name="settings_val_theme_light">Hell</string>
+    <string name="settings_val_theme_dark">Dunkel</string>
+    <string name="settings_val_lang_system">System</string>
+    <string name="settings_val_lang_cs">Čeština</string>
+    <string name="settings_val_lang_en">English</string>
+    <string name="settings_val_lang_de">Deutsch</string>
+    <string name="settings_val_lang_es">Español</string>
+    <string name="settings_val_perms_all_granted">Alle erlaubt</string>
+    <string name="settings_val_perms_attention">Prüfung erforderlich</string>
+    <string name="settings_autosave_hint">Änderungen werden automatisch gespeichert</string>
+
+    <!-- Settings: Server -->
+    <string name="settings_server_info">Verbinden Sie sich mit Ihrem Heimserver (NAS / OpenMediaVault) im lokalen Netzwerk.</string>
+    <string name="settings_server_login_title">Server-Anmeldung</string>
+    <string name="settings_server_find_auto">Server automatisch im Netzwerk suchen</string>
+    <string name="settings_server_host_label">Serveradresse (IP)</string>
+    <string name="settings_server_port_label">Port</string>
+    <string name="settings_server_anonymous">Ohne Passwort verbinden (anonym)</string>
+    <string name="settings_server_username">Benutzername</string>
+    <string name="settings_server_password">Passwort</string>
+    <string name="settings_server_show_password">Passwort anzeigen</string>
+    <string name="settings_server_test">Testen</string>
+
+    <!-- Settings: Folders -->
+    <string name="settings_folders_info">Wählen Sie Ordner auf Ihrem Telefon oder Ihrer SD-Karte aus und legen Sie das Ziel auf dem Server fest.</string>
+    <string name="settings_folders_need_server_title">Zuerst Server einrichten</string>
+    <string name="settings_folders_need_server_desc">Geben Sie zuerst die Serveradresse ein, um Laufwerke und Ordner bequem durchsuchen zu können.</string>
+    <string name="settings_folders_open_server">Servereinstellungen öffnen</string>
+    <string name="settings_folders_card_title">Ordner für die Sicherung</string>
+    <string name="settings_folders_empty">Noch keine Ordner hinzugefügt. Tippen Sie unten, um einen Ordner vom Telefon oder der SD-Karte auszuwählen.</string>
+    <string name="settings_folders_active">Aktiv</string>
+    <string name="settings_folders_paused">Pausiert</string>
+    <string name="settings_folders_add">Ordner zur Sicherung hinzufügen</string>
+
+    <string name="media_filter_photos_videos">Fotos &amp; Videos</string>
+    <string name="media_filter_all_files">Alle Dateien</string>
+    <string name="sort_mode_by_year">Nach Jahr</string>
+    <string name="sort_mode_by_year_subfolders">Jahr + Unterordner</string>
+    <string name="sort_mode_keep_structure">Originalstruktur</string>
+
+    <!-- Settings: Schedule -->
+    <string name="settings_schedule_info">Die Synchronisierung erfolgt immer nur über WLAN, niemals über mobile Daten.</string>
+    <string name="settings_schedule_card_title">Wann gesichert werden soll</string>
+    <string name="settings_schedule_periodic_title">Regelmäßig im Intervall</string>
+    <string name="settings_schedule_periodic_desc">Prüft automatisch auf neue Fotos</string>
+    <string name="settings_schedule_check_every">Prüfen alle</string>
+    <string name="settings_unit_hours">%1$d Std.</string>
+    <string name="settings_schedule_new_file_title">Nach Aufnahme eines neuen Fotos</string>
+    <string name="settings_schedule_new_file_desc">Wartet kurz, damit misslungene Aufnahmen vorher gelöscht werden können</string>
+    <string name="settings_schedule_delay_before_upload">Verzögerung vor dem Hochladen</string>
+    <string name="settings_unit_minutes">%1$d Min.</string>
+
+    <!-- Settings: Home Wi-Fi -->
+    <string name="settings_wifi_info">Wenn Sie die Sicherung auf Ihr Heim-WLAN beschränken, versucht die App nicht, sich in fremden Netzen zu verbinden.</string>
+    <string name="settings_wifi_restrict_title">Nur in bestimmtem WLAN sichern</string>
+    <string name="settings_wifi_restrict_desc">Empfohlen für Heimserver</string>
+    <string name="settings_wifi_ssid_label">Name Ihres Heim-WLANs (SSID)</string>
+    <string name="settings_wifi_use_current">Aktuelles WLAN verwenden (%1$s)</string>
+    <string name="settings_wifi_detect_current">Aktuelles WLAN erkennen</string>
+    <string name="settings_wifi_save_ssid">WLAN-Namen speichern</string>
+    <string name="settings_wifi_diag_title">Prüfung für WLAN-Namenserkennung</string>
+    <string name="settings_wifi_current_label">Aktuelles WLAN: %1$s</string>
+    <string name="settings_wifi_unknown">unbekannt</string>
+    <string name="settings_wifi_gps_on">Standort (GPS) ist auf dem Gerät aktiviert</string>
+    <string name="settings_wifi_gps_off">Standort (GPS) ist deaktiviert – Android verbirgt ohne ihn den WLAN-Namen</string>
+    <string name="settings_wifi_loc_ok">Standortberechtigung ist erteilt</string>
+    <string name="settings_wifi_loc_missing">App-Standortberechtigung fehlt</string>
+    <string name="settings_wifi_bg_loc_ok">Hintergrundstandort (Immer zulassen) ist erteilt</string>
+    <string name="settings_wifi_bg_loc_missing">Hintergrundstandort-Berechtigung fehlt (für automatische Sicherung nötig)</string>
+    <string name="settings_wifi_enable_gps_btn">Standort in Geräteeinstellungen aktivieren</string>
+    <string name="settings_wifi_grant_loc_btn">Standortberechtigung erteilen</string>
+    <string name="settings_wifi_grant_bg_loc_btn">Standort immer erlauben (Hintergrund)</string>
+
+    <!-- Settings: Auto-delete -->
+    <string name="settings_autodelete_info">Vor dem Löschen prüft die App immer direkt auf dem Server, ob die Datei dort gespeichert ist. Nicht gesicherte Fotos werden niemals gelöscht.</string>
+    <string name="settings_autodelete_card_title">Speicherplatz auf dem Telefon sparen</string>
+    <string name="settings_autodelete_toggle_title">Alte gesicherte Dateien löschen</string>
+    <string name="settings_autodelete_toggle_desc">Sichere Prüfung vor jedem Löschvorgang</string>
+    <string name="settings_autodelete_after_label">Vom Telefon löschen nach</string>
+    <plurals name="days_count">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tagen</item>
+    </plurals>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_appearance_card_title">Farbschema der App</string>
+    <string name="settings_theme_system_title">Systemstandard</string>
+    <string name="settings_theme_system_desc">Automatisch den Geräteeinstellungen folgen</string>
+    <string name="settings_theme_light_title">Helles Design</string>
+    <string name="settings_theme_light_desc">Hellgrauer Hintergrund und dunkler Text</string>
+    <string name="settings_theme_dark_title">Dunkles Design</string>
+    <string name="settings_theme_dark_desc">Dunkelblau-graues Nachtdesign</string>
+
+    <!-- Settings: Language -->
+    <string name="settings_language_info">Wählen Sie die Anzeigesprache der App. Ist die Gerätesprache nicht unterstützt, wird automatisch Englisch verwendet.</string>
+    <string name="settings_language_card_title">App-Sprache</string>
+    <string name="settings_lang_system_title">Systemstandard</string>
+    <string name="settings_lang_system_desc">Gerätesprache folgen (sonst Englisch)</string>
+    <string name="settings_lang_cs_title">Čeština</string>
+    <string name="settings_lang_cs_desc">Tschechisch</string>
+    <string name="settings_lang_en_title">English</string>
+    <string name="settings_lang_en_desc">Englisch</string>
+    <string name="settings_lang_de_title">Deutsch</string>
+    <string name="settings_lang_de_desc">Deutsch</string>
+    <string name="settings_lang_es_title">Español</string>
+    <string name="settings_lang_es_desc">Spanisch</string>
+
+    <!-- Settings: Permissions -->
+    <string name="settings_perms_info">Für zuverlässige Sicherungen großer Fotobibliotheken bei ausgeschaltetem Bildschirm empfehlen wir uneingeschränkte Akkunutzung.</string>
+    <string name="settings_perms_battery_title">Uneingeschränkter Akku (im Ruhemodus aktiv bleiben)</string>
+    <string name="settings_perms_battery_desc">Verhindert, dass Android lange Hintergrundsicherungen beendet.</string>
+    <string name="settings_perms_storage_title">Dateizugriff (Telefon und SD-Karte)</string>
+    <string name="settings_perms_notif_title">Benachrichtigungen über abgeschlossene Sicherung</string>
+    <string name="settings_perms_loc_title">Standort (zur Erkennung des WLAN-Namens)</string>
+    <string name="settings_perms_bg_loc_title">Hintergrundstandort (automatische Sicherung)</string>
+    <string name="settings_perm_granted">Erlaubt</string>
+    <string name="settings_perm_allow">Erlauben</string>
+
+    <!-- Dialogs -->
+    <string name="mapping_default_remote_folder">Fotos</string>
+    <string name="mapping_picker_uri_error">Der ausgewählte Ordner konnte nicht in einen Pfad umgewandelt werden. Versuchen Sie den internen Browser unten.</string>
+    <string name="mapping_dialog_add_title">Ordner zur Synchronisierung hinzufügen</string>
+    <string name="mapping_dialog_edit_title">Ordner bearbeiten</string>
+    <string name="mapping_step1_title">1. Quellordner (Telefon / SD-Karte)</string>
+    <string name="mapping_pick_system_btn">Im System wählen (Intern &amp; SD-Karte)</string>
+    <string name="mapping_pick_manual_btn">Oder manuell durchsuchen (inkl. Downloads)</string>
+    <string name="mapping_local_folder_label">Ausgewählter Ordner auf dem Telefon</string>
+    <string name="mapping_step2_title">2. Ziel auf dem Server</string>
+    <string name="mapping_pick_smb_btn">Freigabe und Ordner auf Server wählen</string>
+    <string name="mapping_smb_share_label">Freigegebenes Laufwerk auf dem Server</string>
+    <string name="mapping_smb_share_placeholder">z. B. Disk1</string>
+    <string name="mapping_smb_folder_label">Zielordner auf dem Laufwerk</string>
+    <string name="mapping_smb_folder_placeholder">z. B. Fotos (leer lassen für Stammverzeichnis)</string>
+    <string name="mapping_step3_title">3. Dateitypen und Sortierung</string>
+    <string name="mapping_filter_media_title">Fotos &amp; Videos</string>
+    <string name="mapping_filter_media_desc">Bilder (JPG, PNG, HEIC, RAW…) und Videos</string>
+    <string name="mapping_filter_all_title">Alle Dateien</string>
+    <string name="mapping_filter_all_desc">Jede Datei im ausgewählten Ordner</string>
+    <string name="mapping_sort_year_title">Fotos nach Jahr</string>
+    <string name="mapping_sort_year_desc">z. B. 2026/IMG_1234.jpg (aus EXIF / Aufnahmedatum)</string>
+    <string name="mapping_sort_year_sub_title">Nach Jahr + Unterordner behalten</string>
+    <string name="mapping_sort_year_sub_desc">z. B. 2026/Urlaub/IMG_1234.jpg</string>
+    <string name="mapping_sort_keep_title">Originalstruktur behalten</string>
+    <string name="mapping_sort_keep_desc">Keine Sortierung nach Jahr (für allgemeine Dateien geeignet)</string>
+
+    <string name="local_picker_title">Ordner auf dem Telefon wählen</string>
+    <string name="local_picker_perm_required">Zugriff auf alle Dateien ist erforderlich, um Ordner zu durchsuchen und alte Dateien sicher automatisch zu löschen.</string>
+    <string name="local_picker_no_subfolders">Keine Unterordner.</string>
+    <string name="local_picker_select_btn">Diesen Ordner wählen</string>
+
+    <string name="discovery_title">SMB im Netzwerk suchen</string>
+    <string name="discovery_rescan">Erneut suchen</string>
+    <string name="discovery_scanning">Durchsuche mDNS und lokales Netzwerk (Port 445)…</string>
+    <string name="discovery_empty">Kein SMB-Server automatisch gefunden. Prüfen Sie Ihre Heim-WLAN-Verbindung oder geben Sie die Adresse manuell ein.</string>
+
+    <string name="smb_browser_root_title">\\%1$s (Freigaben / Laufwerke)</string>
+    <string name="smb_browser_title">Server-Explorer</string>
+    <string name="smb_browser_create_folder_cd">Neuen Ordner erstellen</string>
+    <string name="smb_browser_up_cd">Eine Ebene höher</string>
+    <string name="smb_browser_new_folder_label">Neuer Ordnername</string>
+    <string name="smb_browser_create_btn">Erstellen</string>
+    <string name="smb_browser_no_shares">Der Server hat keine freigegebenen Ordner zurückgegeben (oder erfordert Anmeldung).</string>
+    <string name="smb_browser_share_subtitle">Freigegebener Ordner / Laufwerk</string>
+    <string name="smb_browser_empty_folder">Dieser Ordner ist leer. Sie können oben rechts einen neuen Ordner erstellen oder diesen Ordner direkt auswählen.</string>
+    <string name="smb_browser_select_share">Laufwerk \'%1$s\' wählen</string>
+    <string name="smb_browser_select_folder">Diesen Ordner wählen</string>
+
+    <!-- ViewModel & SMB Client -->
+    <string name="smb_test_in_progress">Verbindung wird getestet…</string>
+    <string name="smb_test_failed">Verbindung fehlgeschlagen.</string>
+    <string name="smb_error_list_shares">Freigegebene Ordner auf dem Server konnten nicht geladen werden.</string>
+    <string name="smb_error_list_entries">Ordnerinhalt konnte nicht geladen werden.</string>
+    <string name="smb_error_create_folder">Ordner konnte nicht erstellt werden.</string>
+    <string name="smb_err_host_empty">SMB-Serveradresse ist leer.</string>
+    <string name="smb_err_share_empty">Freigabename ist leer.</string>
+    <string name="smb_err_not_disk_share">Freigabe \'%1$s\' ist kein Festplattenspeicher.</string>
+    <string name="smb_err_enter_host">Server-IP-Adresse oder Hostnamen eingeben.</string>
+    <string name="smb_test_ok_with_shares">Verbindung zu %1$s:%2$d funktioniert (SMB %3$s). Gefundene Freigaben: %4$s.</string>
+    <string name="smb_test_ok">Verbindung und Anmeldung bei %1$s:%2$d funktionieren (SMB %3$s).</string>
+    <string name="smb_err_share_not_volume">Freigabe \'%1$s\' ist kein Datenträger.</string>
+    <string name="smb_test_ok_share">Verbunden mit \\\\%1$s\\%2$s (SMB %3$s).</string>
+    <string name="smb_err_local_missing">Lokale Datei existiert nicht: %1$s</string>
+    <string name="smb_err_transfer_paused">Übertragung wurde pausiert.</string>
+    <string name="smb_err_write_mismatch">SMB-Schreibfehler (%1$d != %2$d): %3$s</string>
+    <string name="smb_err_verify_missing">Hochgeladene Datei konnte auf dem Server nicht überprüft werden: %1$s</string>
+    <string name="smb_err_verify_size">Größe der hochgeladenen Datei stimmt nicht überein (%1$d != %2$d): %3$s</string>
+
+    <!-- Sync Engine -->
+    <string name="sync_paused_by_user">Synchronisierung vom Benutzer pausiert.</string>
+    <string name="sync_pausing">Synchronisierung wird pausiert…</string>
+    <string name="sync_is_paused">Synchronisierung ist pausiert.</string>
+    <string name="sync_missing_storage_perm">Berechtigung für Zugriff auf alle Dateien fehlt.</string>
+    <string name="sync_missing_config">Richten Sie einen SMB-Server und mindestens einen Synchronisierungsordner ein.</string>
+    <string name="sync_not_on_local_network">Gerät ist nicht mit einem lokalen WLAN/LAN-Netzwerk verbunden.</string>
+    <string name="sync_location_disabled">Standort (GPS) muss aktiviert sein, um das Heim-WLAN (SSID) zu prüfen.</string>
+    <string name="sync_location_perm_missing">Standortberechtigung erforderlich, um das Heim-WLAN (SSID) zu prüfen.</string>
+    <string name="sync_unknown_wifi">unbekanntes WLAN</string>
+    <string name="sync_wrong_wifi">Verbunden mit \'%1$s\', warte auf Heim-WLAN \'%2$s\'.</string>
+    <string name="sync_scanning_files">Lokale Dateien werden gescannt…</string>
+    <plurals name="sync_preparing_transfer">
+        <item quantity="one">Übertragung wird vorbereitet (%d Datei)…</item>
+        <item quantity="other">Übertragung wird vorbereitet (%d Dateien)…</item>
+    </plurals>
+    <string name="sync_share_connect_error">Verbindung zur SMB-Freigabe \'%1$s\' fehlgeschlagen.</string>
+    <string name="sync_uploading_progress">Hochladen (%1$d/%2$d) → %3$s</string>
+    <string name="sync_checking_old_files">Alte gesicherte Dateien werden geprüft (%1$s)…</string>
+    <string name="sync_interrupted_by_system">Synchronisierung wurde vom System unterbrochen und wird automatisch fortgesetzt.</string>
+    <string name="sync_unexpected_error">Unerwarteter Fehler bei der Synchronisierung.</string>
+    <string name="sync_result_up_to_date">Alles aktuell, keine neuen Dateien.</string>
+    <string name="sync_result_uploaded_and_deleted">%1$d hochgeladen (%2$s), %3$d alte gelöscht.</string>
+    <plurals name="sync_result_uploaded_only">
+        <item quantity="one">%1$d Datei hochgeladen (%2$s).</item>
+        <item quantity="other">%1$d Dateien hochgeladen (%2$s).</item>
+    </plurals>
+    <plurals name="sync_result_deleted_only">
+        <item quantity="one">%d alte gesicherte Datei gelöscht.</item>
+        <item quantity="other">%d alte gesicherte Dateien gelöscht.</item>
+    </plurals>
+    <plurals name="sync_result_paused_uploaded">
+        <item quantity="one">Synchronisierung pausiert (%1$d Datei hochgeladen, %2$s).</item>
+        <item quantity="other">Synchronisierung pausiert (%1$d Dateien hochgeladen, %2$s).</item>
+    </plurals>
+
+    <!-- Notifications -->
+    <string name="notif_channel_results_name">Synchronisierungsergebnisse</string>
+    <string name="notif_channel_results_desc">Benachrichtigungen über neu gesicherte oder bereinigte Dateien</string>
+    <string name="notif_channel_progress_name">Synchronisierungsfortschritt</string>
+    <string name="notif_channel_progress_desc">Laufender Fortschritt der Dateiübertragung im Hintergrund</string>
+    <string name="notif_fg_default_msg">Dateien werden auf den SMB-Server gesichert…</string>
+    <string name="notif_fg_backing_up">Dateien werden gesichert…</string>
+    <string name="notif_action_pause">Pausieren</string>
+    <string name="notif_done_title">Synchronisierung abgeschlossen</string>
+    <plurals name="notif_done_uploaded">
+        <item quantity="one">%1$d Datei gesichert (%2$s)</item>
+        <item quantity="other">%1$d Dateien gesichert (%2$s)</item>
+    </plurals>
+    <plurals name="notif_done_deleted">
+        <item quantity="one">%d alte Datei gelöscht</item>
+        <item quantity="other">%d alte Dateien gelöscht</item>
+    </plurals>
+
+    <!-- Storage Path Helper -->
+    <string name="storage_internal">Interner Speicher</string>
+    <string name="storage_sd_card">SD-Karte</string>
+    <string name="storage_internal_prefix">Intern: %1$s</string>
+    <string name="storage_sd_root">SD (%1$s)</string>
+    <string name="storage_sd_prefix">SD (%1$s): %2$s</string>
+</resources>

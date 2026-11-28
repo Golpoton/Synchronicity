@@ -39,7 +39,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.synchronicity.R
 import com.example.synchronicity.sync.NotificationHelper
 import com.example.synchronicity.ui.SmbBrowserState
 
@@ -61,7 +63,7 @@ fun SmbBrowserDialog(
 
     val inShare = browserState.currentShare.isNotBlank()
     val displayPath = when {
-        !inShare -> "\\\\$serverHost (sdílené disky / složky)"
+        !inShare -> stringResource(R.string.smb_browser_root_title, serverHost)
         browserState.currentPath.isBlank() -> "\\\\$serverHost\\${browserState.currentShare}"
         else -> "\\\\$serverHost\\${browserState.currentShare}\\${browserState.currentPath.replace('/', '\\')}"
     }
@@ -79,12 +81,15 @@ fun SmbBrowserDialog(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Průzkumník serveru",
+                    text = stringResource(R.string.smb_browser_title),
                     style = MaterialTheme.typography.titleLarge
                 )
                 if (inShare) {
                     IconButton(onClick = { showCreateField = !showCreateField }) {
-                        Icon(Icons.Rounded.CreateNewFolder, contentDescription = "Vytvořit novou složku")
+                        Icon(
+                            Icons.Rounded.CreateNewFolder,
+                            contentDescription = stringResource(R.string.smb_browser_create_folder_cd)
+                        )
                     }
                 }
             }
@@ -114,7 +119,10 @@ fun SmbBrowserDialog(
                                 }
                             }
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "O úroveň výš")
+                            Icon(
+                                Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = stringResource(R.string.smb_browser_up_cd)
+                            )
                         }
                     }
                     Text(
@@ -135,7 +143,7 @@ fun SmbBrowserDialog(
                         OutlinedTextField(
                             value = newFolderName,
                             onValueChange = { newFolderName = it },
-                            label = { Text("Název nové složky") },
+                            label = { Text(stringResource(R.string.smb_browser_new_folder_label)) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -152,7 +160,7 @@ fun SmbBrowserDialog(
                                 }
                             }
                         ) {
-                            Text("Vytvořit")
+                            Text(stringResource(R.string.smb_browser_create_btn))
                         }
                     }
                 }
@@ -183,7 +191,7 @@ fun SmbBrowserDialog(
                     !inShare -> {
                         if (browserState.shares.isEmpty()) {
                             Text(
-                                text = "Server nevrátil žádné sdílené složky (nebo vyžaduje přihlášení).",
+                                text = stringResource(R.string.smb_browser_no_shares),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 12.dp)
@@ -200,7 +208,7 @@ fun SmbBrowserDialog(
                                         supportingContent = if (share.remark.isNotBlank()) {
                                             { Text(share.remark) }
                                         } else {
-                                            { Text("Sdílená složka / disk") }
+                                            { Text(stringResource(R.string.smb_browser_share_subtitle)) }
                                         },
                                         leadingContent = {
                                             Icon(
@@ -220,7 +228,7 @@ fun SmbBrowserDialog(
 
                     browserState.entries.isEmpty() -> {
                         Text(
-                            text = "Tato složka je prázdná. Můžete vytvořit novou složku ikonou vpravo nahoře nebo ji rovnou vybrat.",
+                            text = stringResource(R.string.smb_browser_empty_folder),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 12.dp)
@@ -286,9 +294,9 @@ fun SmbBrowserDialog(
                 ) {
                     Text(
                         if (browserState.currentPath.isBlank()) {
-                            "Vybrat disk '${browserState.currentShare}'"
+                            stringResource(R.string.smb_browser_select_share, browserState.currentShare)
                         } else {
-                            "Vybrat tuto složku"
+                            stringResource(R.string.smb_browser_select_folder)
                         }
                     )
                 }
@@ -296,7 +304,7 @@ fun SmbBrowserDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Zrušit")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

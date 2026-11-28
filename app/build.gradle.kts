@@ -35,6 +35,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    androidResources {
+        localeFilters += listOf("en", "cs", "de", "es")
+        generateLocaleConfig = true
+    }
+
     // Configure release APK/AAB signing when keystore.properties and the .jks file are present.
     signingConfigs {
         val storeFilePath = keystoreProperties.getProperty("storeFile")?.takeIf { it.isNotBlank() }

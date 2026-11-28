@@ -19,7 +19,7 @@ class AppContainer(context: Context) {
 
     val database: AppDatabase by lazy { AppDatabase.getInstance(appContext) }
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(appContext) }
-    val smbClientManager: SmbClientManager by lazy { SmbClientManager() }
+    val smbClientManager: SmbClientManager by lazy { SmbClientManager(appContext) }
     val lanServerDiscovery: LanServerDiscovery by lazy { LanServerDiscovery(appContext) }
     val networkMonitor: NetworkMonitor by lazy { NetworkMonitor(appContext) }
     val notificationHelper: NotificationHelper by lazy { NotificationHelper(appContext) }

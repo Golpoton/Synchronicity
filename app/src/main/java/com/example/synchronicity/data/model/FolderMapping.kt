@@ -52,6 +52,10 @@ data class FolderMapping(
     val displayLocalName: String
         get() = com.example.synchronicity.sync.StoragePathHelper.formatDisplayPath(localPath)
 
+    /** Localized human-readable local path label using [context] resources. */
+    fun displayLocalName(context: android.content.Context): String =
+        com.example.synchronicity.sync.StoragePathHelper.formatDisplayPath(context, localPath)
+
     /** Human-readable relative remote path ("/" when targeting the share root). */
     val displayRemoteName: String
         get() = remoteRelativePath.trim('/').ifBlank { "/" }

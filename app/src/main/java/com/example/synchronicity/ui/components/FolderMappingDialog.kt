@@ -37,7 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.synchronicity.R
 import com.example.synchronicity.data.model.FolderMapping
 import com.example.synchronicity.data.model.MediaFilter
 import com.example.synchronicity.data.model.SmbConfig
@@ -69,12 +71,13 @@ fun FolderMappingDialog(
     val defaultCamera = remember {
         File(Environment.getExternalStorageDirectory(), "DCIM/Camera").absolutePath
     }
+    val defaultRemoteFolder = stringResource(R.string.mapping_default_remote_folder)
 
     var localPath by remember(existing) { mutableStateOf(existing?.localPath ?: defaultCamera) }
     var remoteShareName by remember(existing, smbConfig.shareName) {
         mutableStateOf(existing?.remoteShareName?.ifBlank { smbConfig.shareName } ?: smbConfig.shareName)
     }
-    var remotePath by remember(existing) { mutableStateOf(existing?.remoteRelativePath ?: "Fotky") }
+    var remotePath by remember(existing) { mutableStateOf(existing?.remoteRelativePath ?: defaultRemoteFolder) }
     var mediaFilter by remember(existing) {
         mutableStateOf(existing?.mediaFilter ?: MediaFilter.PHOTOS_AND_VIDEOS)
     }
@@ -94,7 +97,7 @@ fun FolderMappingDialog(
                 localPath = resolved
                 pickerError = null
             } else {
-                pickerError = "Vybranou složku se nepodařilo převést na cestu. Zkuste interní prohlížeč níže."
+                pickerError = context.getString(R.string.mapping_picker_uri_error)
             }
         }
     }
@@ -131,7 +134,11 @@ fun FolderMappingDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(if (existing == null) "Přidat složku k synchronizaci" else "Upravit složku")
+            Text(
+                stringResource(
+                    if (existing == null) R.string.mapping_dialog_add_title else R.string.mapping_dialog_edit_title
+                )
+            )
         },
         text = {
             Column(
@@ -141,7 +148,7 @@ fun FolderMappingDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "1. Odkud zálohovat (Telefon / SD karta)",
+                    text = stringResource(R.string.mapping_step1_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -152,7 +159,7 @@ fun FolderMappingDialog(
                 ) {
                     Icon(Icons.Rounded.PhoneAndroid, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Vybrat v systému (Interní i SD karta)")
+                    Text(stringResource(R.string.mapping_pick_system_btn))
                 }
 
                 TextButton(
@@ -161,15 +168,15 @@ fun FolderMappingDialog(
                 ) {
                     Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Nebo procházet ručně (včetně Stažené)")
+                    Text(stringResource(R.string.mapping_pick_manual_btn))
                 }
 
                 OutlinedTextField(
                     value = localPath,
                     onValueChange = { localPath = it },
-                    label = { Text("Vybraná složka v telefonu") },
+                    label = { Text(stringResource(R.string.mapping_local_folder_label)) },
                     supportingText = {
-                        Text(StoragePathHelper.formatDisplayPath(localPath))
+                        Text(StoragePathHelper.formatDisplayPath(context, localPath))
                     },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -186,7 +193,7 @@ fun FolderMappingDialog(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
                 Text(
-                    text = "2. Kam ukládat na serveru",
+                    text = stringResource(R.string.mapping_step2_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -201,15 +208,15 @@ fun FolderMappingDialog(
                     ) {
                         Icon(Icons.Rounded.Storage, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Vybrat disk a složku na serveru")
+                        Text(stringResource(R.string.mapping_pick_smb_btn))
                     }
                 }
 
                 OutlinedTextField(
                     value = remoteShareName,
                     onValueChange = { remoteShareName = it },
-                    label = { Text("Sdílený disk na serveru") },
-                    placeholder = { Text("např. Disk1") },
+                    label = { Text(stringResource(R.string.mapping_smb_share_label)) },
+                    placeholder = { Text(stringResource(R.string.mapping_smb_share_placeholder)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -217,8 +224,8 @@ fun FolderMappingDialog(
                 OutlinedTextField(
                     value = remotePath,
                     onValueChange = { remotePath = it },
-                    label = { Text("Cílová složka na disku") },
-                    placeholder = { Text("např. Fotky (nechte prázdné pro kořen)") },
+                    label = { Text(stringResource(R.string.mapping_smb_folder_label)) },
+                    placeholder = { Text(stringResource(R.string.mapping_smb_folder_placeholder)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -226,20 +233,20 @@ fun FolderMappingDialog(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
                 Text(
-                    text = "3. Jaké soubory a jak třídit",
+                    text = stringResource(R.string.mapping_step3_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
                 FilterOptionRow(
                     selected = mediaFilter == MediaFilter.PHOTOS_AND_VIDEOS,
-                    title = "Fotky a videa",
-                    subtitle = "Obrázky (JPG, PNG, HEIC, RAW…) a videa",
+                    title = stringResource(R.string.mapping_filter_media_title),
+                    subtitle = stringResource(R.string.mapping_filter_media_desc),
                     onClick = { mediaFilter = MediaFilter.PHOTOS_AND_VIDEOS }
                 )
                 FilterOptionRow(
                     selected = mediaFilter == MediaFilter.ALL_FILES,
-                    title = "Všechny soubory",
-                    subtitle = "Jakýkoliv soubor ve vybrané složce",
+                    title = stringResource(R.string.mapping_filter_all_title),
+                    subtitle = stringResource(R.string.mapping_filter_all_desc),
                     onClick = { mediaFilter = MediaFilter.ALL_FILES }
                 )
 
@@ -247,20 +254,20 @@ fun FolderMappingDialog(
 
                 FilterOptionRow(
                     selected = sortMode == SortMode.BY_YEAR,
-                    title = "Fotky podle roku",
-                    subtitle = "Např. 2026/IMG_1234.jpg (z EXIF / data pořízení)",
+                    title = stringResource(R.string.mapping_sort_year_title),
+                    subtitle = stringResource(R.string.mapping_sort_year_desc),
                     onClick = { sortMode = SortMode.BY_YEAR }
                 )
                 FilterOptionRow(
                     selected = sortMode == SortMode.BY_YEAR_KEEP_SUBFOLDERS,
-                    title = "Podle roku + zachovat podsložky",
-                    subtitle = "Např. 2026/Dovolená/IMG_1234.jpg",
+                    title = stringResource(R.string.mapping_sort_year_sub_title),
+                    subtitle = stringResource(R.string.mapping_sort_year_sub_desc),
                     onClick = { sortMode = SortMode.BY_YEAR_KEEP_SUBFOLDERS }
                 )
                 FilterOptionRow(
                     selected = sortMode == SortMode.KEEP_STRUCTURE,
-                    title = "Zachovat původní strukturu",
-                    subtitle = "Bez třídění podle roku (vhodné pro obecné soubory)",
+                    title = stringResource(R.string.mapping_sort_keep_title),
+                    subtitle = stringResource(R.string.mapping_sort_keep_desc),
                     onClick = { sortMode = SortMode.KEEP_STRUCTURE }
                 )
             }
@@ -282,12 +289,12 @@ fun FolderMappingDialog(
                     )
                 }
             ) {
-                Text("Uložit")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Zrušit")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

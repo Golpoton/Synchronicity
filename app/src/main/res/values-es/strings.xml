@@ -1,0 +1,359 @@
+<resources>
+    <string name="app_name">Synchronicity</string>
+
+    <!-- Navigation & Common Actions -->
+    <string name="nav_back">Atrás</string>
+    <string name="nav_overview">Resumen</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="title_settings">Ajustes</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_done">Listo</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_remove">Eliminar</string>
+    <string name="action_refresh">Actualizar</string>
+    <string name="action_decrease">Disminuir</string>
+    <string name="action_increase">Aumentar</string>
+
+    <!-- Home Screen -->
+    <string name="home_last_successful_sync">Última sincronización correcta</string>
+    <string name="home_never_synced">Aún no sincronizado</string>
+    <string name="home_eta_calculating">calculando…</string>
+    <string name="home_remaining_eta">Restante: %1$s • Est.: %2$s</string>
+    <string name="home_pausing_sync">Pausando…</string>
+    <string name="home_pause_sync">Pausar sincronización</string>
+    <string name="home_resume_sync">Reanudar sincronización</string>
+    <string name="home_sync_now">Sincronizar ahora</string>
+    <string name="home_synced_folders">Carpetas sincronizadas</string>
+    <string name="home_configure">Configurar</string>
+    <string name="home_not_configured_title">La app aún no está configurada</string>
+    <string name="home_no_folders_title">Aún no hay carpetas añadidas</string>
+    <string name="home_empty_setup_hint">Abre Ajustes para añadir un servidor y carpetas para respaldar.</string>
+    <string name="home_open_settings">Abrir ajustes</string>
+
+    <string name="home_status_running">Sincronizando</string>
+    <string name="home_status_paused">En pausa</string>
+    <string name="home_status_missing_permissions">Faltan permisos</string>
+    <string name="home_status_needs_setup">Configuración necesaria</string>
+    <string name="home_status_last_failed">El último intento falló</string>
+    <string name="home_status_all_good">Todo está al día</string>
+    <string name="home_status_ready">Listo para respaldar</string>
+
+    <string name="home_perm_banner_title">Permisos faltantes</string>
+    <string name="home_perm_storage_desc">Permite el acceso a todos los archivos para leer fotos y eliminar archivos antiguos respaldados de forma segura.</string>
+    <string name="home_perm_storage_btn">Permitir acceso a archivos</string>
+    <string name="home_perm_notif_desc">Permite las notificaciones para que la app informe cuando finalice una copia.</string>
+    <string name="home_perm_notif_btn">Permitir notificaciones</string>
+
+    <string name="home_network_offline_wifi">Sin Wi-Fi</string>
+    <string name="home_network_wifi_active">Wi-Fi activo</string>
+
+    <string name="home_folder_status_paused">En pausa</string>
+    <string name="home_folder_status_ok">Correcto</string>
+    <string name="home_folder_status_attention">Requiere atención</string>
+    <string name="home_folder_local_missing">La carpeta no existe actualmente en el dispositivo</string>
+
+    <plurals name="remaining_photos">
+        <item quantity="one">%d foto</item>
+        <item quantity="many">%d de fotos</item>
+        <item quantity="other">%d fotos</item>
+    </plurals>
+    <plurals name="remaining_videos">
+        <item quantity="one">%d vídeo</item>
+        <item quantity="many">%d de vídeos</item>
+        <item quantity="other">%d vídeos</item>
+    </plurals>
+    <plurals name="remaining_other_files">
+        <item quantity="one">%d archivo</item>
+        <item quantity="many">%d de archivos</item>
+        <item quantity="other">%d archivos</item>
+    </plurals>
+
+    <!-- Settings Hub & Sections -->
+    <string name="settings_section_server">Servidor (NAS / SMB)</string>
+    <string name="settings_section_folders">Carpetas sincronizadas</string>
+    <string name="settings_section_schedule">Frecuencia de sincronización</string>
+    <string name="settings_section_wifi">Wi-Fi doméstico</string>
+    <string name="settings_section_auto_delete">Eliminación automática</string>
+    <string name="settings_section_appearance">Apariencia</string>
+    <string name="settings_section_language">Idioma</string>
+    <string name="settings_section_permissions">Permisos de la app</string>
+
+    <string name="settings_cat_backup_server">COPIA Y SERVIDOR</string>
+    <string name="settings_cat_sync_rules">REGLAS DE SINCRONIZACIÓN</string>
+    <string name="settings_cat_app">APLICACIÓN</string>
+
+    <string name="settings_val_not_configured">Sin configurar</string>
+    <string name="settings_val_none_folders">Ninguna</string>
+    <plurals name="settings_val_active_folders">
+        <item quantity="one">%d activa</item>
+        <item quantity="many">%d activas</item>
+        <item quantity="other">%d activas</item>
+    </plurals>
+    <string name="settings_val_every_hours">Cada %1$d h</string>
+    <string name="settings_val_after_photo">Tras foto (+%1$d min)</string>
+    <string name="settings_val_wifi_not_set">Sin definir</string>
+    <string name="settings_val_wifi_any">Cualquier Wi-Fi</string>
+    <plurals name="settings_val_after_days">
+        <item quantity="one">Tras %d día</item>
+        <item quantity="many">Tras %d días</item>
+        <item quantity="other">Tras %d días</item>
+    </plurals>
+    <string name="settings_val_disabled">Desactivado</string>
+    <string name="settings_val_theme_system">Sistema</string>
+    <string name="settings_val_theme_light">Claro</string>
+    <string name="settings_val_theme_dark">Oscuro</string>
+    <string name="settings_val_lang_system">Sistema</string>
+    <string name="settings_val_lang_cs">Čeština</string>
+    <string name="settings_val_lang_en">English</string>
+    <string name="settings_val_lang_de">Deutsch</string>
+    <string name="settings_val_lang_es">Español</string>
+    <string name="settings_val_perms_all_granted">Todos permitidos</string>
+    <string name="settings_val_perms_attention">Requiere atención</string>
+    <string name="settings_autosave_hint">Los cambios se guardan automáticamente</string>
+
+    <!-- Settings: Server -->
+    <string name="settings_server_info">Conéctate a tu servidor doméstico (NAS / OpenMediaVault) en la red local.</string>
+    <string name="settings_server_login_title">Inicio de sesión en el servidor</string>
+    <string name="settings_server_find_auto">Buscar servidor en la red automáticamente</string>
+    <string name="settings_server_host_label">Dirección del servidor (IP)</string>
+    <string name="settings_server_port_label">Puerto</string>
+    <string name="settings_server_anonymous">Conectar sin contraseña (anónimo)</string>
+    <string name="settings_server_username">Nombre de usuario</string>
+    <string name="settings_server_password">Contraseña</string>
+    <string name="settings_server_show_password">Mostrar contraseña</string>
+    <string name="settings_server_test">Probar</string>
+
+    <!-- Settings: Folders -->
+    <string name="settings_folders_info">Selecciona carpetas en tu teléfono o tarjeta SD y elige dónde guardarlas en el servidor.</string>
+    <string name="settings_folders_need_server_title">Configura primero un servidor</string>
+    <string name="settings_folders_need_server_desc">Introduce primero la dirección del servidor para poder explorar sus discos y carpetas.</string>
+    <string name="settings_folders_open_server">Abrir ajustes del servidor</string>
+    <string name="settings_folders_card_title">Carpetas para respaldar</string>
+    <string name="settings_folders_empty">Aún no hay carpetas añadidas. Pulsa abajo para elegir una carpeta del teléfono o tarjeta SD.</string>
+    <string name="settings_folders_active">Activa</string>
+    <string name="settings_folders_paused">En pausa</string>
+    <string name="settings_folders_add">Añadir carpeta para respaldar</string>
+
+    <string name="media_filter_photos_videos">Fotos y vídeos</string>
+    <string name="media_filter_all_files">Todos los archivos</string>
+    <string name="sort_mode_by_year">Por año</string>
+    <string name="sort_mode_by_year_subfolders">Año + subcarpetas</string>
+    <string name="sort_mode_keep_structure">Estructura original</string>
+
+    <!-- Settings: Schedule -->
+    <string name="settings_schedule_info">La sincronización siempre se realiza solo por Wi-Fi, nunca mediante datos móviles.</string>
+    <string name="settings_schedule_card_title">Cuándo ejecutar las copias</string>
+    <string name="settings_schedule_periodic_title">Periódicamente en intervalo</string>
+    <string name="settings_schedule_periodic_desc">Comprueba automáticamente si hay fotos nuevas</string>
+    <string name="settings_schedule_check_every">Comprobar cada</string>
+    <string name="settings_unit_hours">%1$d h</string>
+    <string name="settings_schedule_new_file_title">Tras hacer una foto nueva</string>
+    <string name="settings_schedule_new_file_desc">Espera un tiempo para poder borrar tomas fallidas antes de subir</string>
+    <string name="settings_schedule_delay_before_upload">Retraso antes de subir</string>
+    <string name="settings_unit_minutes">%1$d min</string>
+
+    <!-- Settings: Home Wi-Fi -->
+    <string name="settings_wifi_info">Si restringes las copias a tu Wi-Fi doméstico, la app no intentará conectarse en otras redes.</string>
+    <string name="settings_wifi_restrict_title">Respaldar solo en un Wi-Fi específico</string>
+    <string name="settings_wifi_restrict_desc">Recomendado para servidor doméstico</string>
+    <string name="settings_wifi_ssid_label">Nombre de tu Wi-Fi doméstico (SSID)</string>
+    <string name="settings_wifi_use_current">Usar Wi-Fi actual (%1$s)</string>
+    <string name="settings_wifi_detect_current">Detectar Wi-Fi actual</string>
+    <string name="settings_wifi_save_ssid">Guardar nombre del Wi-Fi</string>
+    <string name="settings_wifi_diag_title">Comprobación para detectar el nombre del Wi-Fi</string>
+    <string name="settings_wifi_current_label">Wi-Fi actual: %1$s</string>
+    <string name="settings_wifi_unknown">desconocido</string>
+    <string name="settings_wifi_gps_on">La ubicación (GPS) está activada en el dispositivo</string>
+    <string name="settings_wifi_gps_off">La ubicación (GPS) está desactivada; Android oculta el nombre del Wi-Fi sin ella</string>
+    <string name="settings_wifi_loc_ok">Permiso de ubicación concedido</string>
+    <string name="settings_wifi_loc_missing">Falta el permiso de ubicación para la app</string>
+    <string name="settings_wifi_bg_loc_ok">Ubicación en segundo plano (Permitir siempre) concedida</string>
+    <string name="settings_wifi_bg_loc_missing">Falta el permiso de ubicación en segundo plano (necesario para copias automáticas)</string>
+    <string name="settings_wifi_enable_gps_btn">Activar ubicación en ajustes del dispositivo</string>
+    <string name="settings_wifi_grant_loc_btn">Permitir ubicación</string>
+    <string name="settings_wifi_grant_bg_loc_btn">Permitir ubicación siempre (segundo plano)</string>
+
+    <!-- Settings: Auto-delete -->
+    <string name="settings_autodelete_info">Antes de borrar, la app siempre vuelve a comprobar directamente en el servidor que el archivo esté guardado allí. Nunca elimina una foto sin respaldar.</string>
+    <string name="settings_autodelete_card_title">Ahorrar espacio en el teléfono</string>
+    <string name="settings_autodelete_toggle_title">Eliminar archivos antiguos respaldados</string>
+    <string name="settings_autodelete_toggle_desc">Verificación segura antes de cada eliminación</string>
+    <string name="settings_autodelete_after_label">Eliminar del teléfono tras</string>
+    <plurals name="days_count">
+        <item quantity="one">%d día</item>
+        <item quantity="many">%d días</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_appearance_card_title">Tema de color de la app</string>
+    <string name="settings_theme_system_title">Predeterminado del sistema</string>
+    <string name="settings_theme_system_desc">Seguir automáticamente los ajustes del dispositivo</string>
+    <string name="settings_theme_light_title">Tema claro</string>
+    <string name="settings_theme_light_desc">Fondo gris claro y texto oscuro</string>
+    <string name="settings_theme_dark_title">Tema oscuro</string>
+    <string name="settings_theme_dark_desc">Tema nocturno azul-gris oscuro</string>
+
+    <!-- Settings: Language -->
+    <string name="settings_language_info">Elige el idioma de la aplicación. Si el idioma del dispositivo no es compatible, se usará inglés por defecto.</string>
+    <string name="settings_language_card_title">Idioma de la app</string>
+    <string name="settings_lang_system_title">Predeterminado del sistema</string>
+    <string name="settings_lang_system_desc">Seguir idioma del dispositivo (inglés por defecto)</string>
+    <string name="settings_lang_cs_title">Čeština</string>
+    <string name="settings_lang_cs_desc">Checo</string>
+    <string name="settings_lang_en_title">English</string>
+    <string name="settings_lang_en_desc">Inglés</string>
+    <string name="settings_lang_de_title">Deutsch</string>
+    <string name="settings_lang_de_desc">Alemán</string>
+    <string name="settings_lang_es_title">Español</string>
+    <string name="settings_lang_es_desc">Español</string>
+
+    <!-- Settings: Permissions -->
+    <string name="settings_perms_info">Para copias fiables de grandes colecciones con la pantalla apagada, recomendamos permitir el uso sin restricciones de la batería.</string>
+    <string name="settings_perms_battery_title">Batería sin restricciones (no cerrar en reposo)</string>
+    <string name="settings_perms_battery_desc">Evita que Android detenga copias largas en segundo plano.</string>
+    <string name="settings_perms_storage_title">Acceso a archivos (teléfono y tarjeta SD)</string>
+    <string name="settings_perms_notif_title">Notificaciones de copia completada</string>
+    <string name="settings_perms_loc_title">Ubicación (para detectar el nombre del Wi-Fi)</string>
+    <string name="settings_perms_bg_loc_title">Ubicación en segundo plano (copia automática)</string>
+    <string name="settings_perm_granted">Permitido</string>
+    <string name="settings_perm_allow">Permitir</string>
+
+    <!-- Dialogs -->
+    <string name="mapping_default_remote_folder">Fotos</string>
+    <string name="mapping_picker_uri_error">No se pudo convertir la carpeta seleccionada en una ruta. Prueba el explorador interno abajo.</string>
+    <string name="mapping_dialog_add_title">Añadir carpeta para sincronizar</string>
+    <string name="mapping_dialog_edit_title">Editar carpeta</string>
+    <string name="mapping_step1_title">1. Carpeta de origen (Teléfono / Tarjeta SD)</string>
+    <string name="mapping_pick_system_btn">Elegir en el sistema (Interna y SD)</string>
+    <string name="mapping_pick_manual_btn">O explorar manualmente (incl. Descargas)</string>
+    <string name="mapping_local_folder_label">Carpeta seleccionada en el teléfono</string>
+    <string name="mapping_step2_title">2. Destino en el servidor</string>
+    <string name="mapping_pick_smb_btn">Elegir disco y carpeta en el servidor</string>
+    <string name="mapping_smb_share_label">Unidad compartida en el servidor</string>
+    <string name="mapping_smb_share_placeholder">p. ej. Disk1</string>
+    <string name="mapping_smb_folder_label">Carpeta de destino en la unidad</string>
+    <string name="mapping_smb_folder_placeholder">p. ej. Fotos (vacío para raíz)</string>
+    <string name="mapping_step3_title">3. Tipos de archivo y orden</string>
+    <string name="mapping_filter_media_title">Fotos y vídeos</string>
+    <string name="mapping_filter_media_desc">Imágenes (JPG, PNG, HEIC, RAW…) y vídeos</string>
+    <string name="mapping_filter_all_title">Todos los archivos</string>
+    <string name="mapping_filter_all_desc">Cualquier archivo en la carpeta seleccionada</string>
+    <string name="mapping_sort_year_title">Fotos por año</string>
+    <string name="mapping_sort_year_desc">p. ej. 2026/IMG_1234.jpg (de EXIF / fecha de captura)</string>
+    <string name="mapping_sort_year_sub_title">Por año + conservar subcarpetas</string>
+    <string name="mapping_sort_year_sub_desc">p. ej. 2026/Vacaciones/IMG_1234.jpg</string>
+    <string name="mapping_sort_keep_title">Mantener estructura original</string>
+    <string name="mapping_sort_keep_desc">Sin ordenar por año (ideal para archivos generales)</string>
+
+    <string name="local_picker_title">Seleccionar carpeta en el teléfono</string>
+    <string name="local_picker_perm_required">Se necesita acceso a todos los archivos para explorar carpetas y borrar archivos antiguos de forma segura.</string>
+    <string name="local_picker_no_subfolders">No hay subcarpetas.</string>
+    <string name="local_picker_select_btn">Seleccionar esta carpeta</string>
+
+    <string name="discovery_title">Buscar SMB en la red</string>
+    <string name="discovery_rescan">Buscar de nuevo</string>
+    <string name="discovery_scanning">Escaneando mDNS y red local (puerto 445)…</string>
+    <string name="discovery_empty">No se encontró ningún servidor SMB automáticamente. Comprueba la conexión Wi-Fi o introduce la dirección manualmente.</string>
+
+    <string name="smb_browser_root_title">\\%1$s (discos / carpetas compartidas)</string>
+    <string name="smb_browser_title">Explorador del servidor</string>
+    <string name="smb_browser_create_folder_cd">Crear carpeta nueva</string>
+    <string name="smb_browser_up_cd">Subir un nivel</string>
+    <string name="smb_browser_new_folder_label">Nombre de la carpeta nueva</string>
+    <string name="smb_browser_create_btn">Crear</string>
+    <string name="smb_browser_no_shares">El servidor no devolvió carpetas compartidas (o requiere autenticación).</string>
+    <string name="smb_browser_share_subtitle">Carpeta / unidad compartida</string>
+    <string name="smb_browser_empty_folder">Esta carpeta está vacía. Puedes crear una carpeta nueva arriba a la derecha o seleccionar esta directamente.</string>
+    <string name="smb_browser_select_share">Seleccionar unidad \'%1$s\'</string>
+    <string name="smb_browser_select_folder">Seleccionar esta carpeta</string>
+
+    <!-- ViewModel & SMB Client -->
+    <string name="smb_test_in_progress">Probando conexión…</string>
+    <string name="smb_test_failed">Error de conexión.</string>
+    <string name="smb_error_list_shares">No se pudieron cargar las carpetas compartidas del servidor.</string>
+    <string name="smb_error_list_entries">No se pudo cargar el contenido de la carpeta.</string>
+    <string name="smb_error_create_folder">No se pudo crear la carpeta.</string>
+    <string name="smb_err_host_empty">La dirección del servidor SMB está vacía.</string>
+    <string name="smb_err_share_empty">El nombre del recurso compartido está vacío.</string>
+    <string name="smb_err_not_disk_share">El recurso \'%1$s\' no es almacenamiento en disco.</string>
+    <string name="smb_err_enter_host">Introduce la dirección IP o nombre del servidor.</string>
+    <string name="smb_test_ok_with_shares">La conexión a %1$s:%2$d funciona (SMB %3$s). Recursos encontrados: %4$s.</string>
+    <string name="smb_test_ok">La conexión y el inicio de sesión en %1$s:%2$d funcionan (SMB %3$s).</string>
+    <string name="smb_err_share_not_volume">El recurso \'%1$s\' no es un volumen de disco.</string>
+    <string name="smb_test_ok_share">Conectado a \\\\%1$s\\%2$s (SMB %3$s).</string>
+    <string name="smb_err_local_missing">El archivo local no existe: %1$s</string>
+    <string name="smb_err_transfer_paused">La transferencia fue pausada.</string>
+    <string name="smb_err_write_mismatch">Error de escritura SMB (%1$d != %2$d): %3$s</string>
+    <string name="smb_err_verify_missing">No se pudo verificar el archivo subido en el servidor: %1$s</string>
+    <string name="smb_err_verify_size">El tamaño del archivo subido no coincide (%1$d != %2$d): %3$s</string>
+
+    <!-- Sync Engine -->
+    <string name="sync_paused_by_user">Sincronización pausada por el usuario.</string>
+    <string name="sync_pausing">Pausando sincronización…</string>
+    <string name="sync_is_paused">La sincronización está en pausa.</string>
+    <string name="sync_missing_storage_perm">Falta el permiso de acceso a todos los archivos.</string>
+    <string name="sync_missing_config">Configura un servidor SMB y al menos una carpeta sincronizada.</string>
+    <string name="sync_not_on_local_network">El dispositivo no está conectado a una red Wi-Fi/LAN local.</string>
+    <string name="sync_location_disabled">La ubicación (GPS) debe estar activada para verificar tu Wi-Fi doméstico (SSID).</string>
+    <string name="sync_location_perm_missing">Se requiere permiso de ubicación para verificar tu Wi-Fi doméstico (SSID).</string>
+    <string name="sync_unknown_wifi">Wi-Fi desconocido</string>
+    <string name="sync_wrong_wifi">Conectado a \'%1$s\', esperando al Wi-Fi doméstico \'%2$s\'.</string>
+    <string name="sync_scanning_files">Escaneando archivos locales…</string>
+    <plurals name="sync_preparing_transfer">
+        <item quantity="one">Preparando transferencia (%d archivo)…</item>
+        <item quantity="many">Preparando transferencia (%d archivos)…</item>
+        <item quantity="other">Preparando transferencia (%d archivos)…</item>
+    </plurals>
+    <string name="sync_share_connect_error">Error al conectar al recurso SMB \'%1$s\'.</string>
+    <string name="sync_uploading_progress">Subiendo (%1$d/%2$d) → %3$s</string>
+    <string name="sync_checking_old_files">Comprobando archivos antiguos respaldados (%1$s)…</string>
+    <string name="sync_interrupted_by_system">La sincronización fue interrumpida por el sistema y se reanudará automáticamente.</string>
+    <string name="sync_unexpected_error">Error inesperado durante la sincronización.</string>
+    <string name="sync_result_up_to_date">Todo está al día, sin archivos nuevos.</string>
+    <string name="sync_result_uploaded_and_deleted">Subidos %1$d (%2$s), eliminados %3$d antiguos.</string>
+    <plurals name="sync_result_uploaded_only">
+        <item quantity="one">Subido %1$d archivo (%2$s).</item>
+        <item quantity="many">Subidos %1$d archivos (%2$s).</item>
+        <item quantity="other">Subidos %1$d archivos (%2$s).</item>
+    </plurals>
+    <plurals name="sync_result_deleted_only">
+        <item quantity="one">Eliminado %d archivo antiguo respaldado.</item>
+        <item quantity="many">Eliminados %d archivos antiguos respaldados.</item>
+        <item quantity="other">Eliminados %d archivos antiguos respaldados.</item>
+    </plurals>
+    <plurals name="sync_result_paused_uploaded">
+        <item quantity="one">Sincronización pausada (subido %1$d archivo, %2$s).</item>
+        <item quantity="many">Sincronización pausada (subidos %1$d archivos, %2$s).</item>
+        <item quantity="other">Sincronización pausada (subidos %1$d archivos, %2$s).</item>
+    </plurals>
+
+    <!-- Notifications -->
+    <string name="notif_channel_results_name">Resultados de sincronización</string>
+    <string name="notif_channel_results_desc">Notificaciones sobre archivos recién respaldados o limpiados</string>
+    <string name="notif_channel_progress_name">Progreso de sincronización</string>
+    <string name="notif_channel_progress_desc">Progreso continuo de transferencia en segundo plano</string>
+    <string name="notif_fg_default_msg">Respaldando archivos en el servidor SMB…</string>
+    <string name="notif_fg_backing_up">Respaldando archivos…</string>
+    <string name="notif_action_pause">Pausar</string>
+    <string name="notif_done_title">Sincronización completada</string>
+    <plurals name="notif_done_uploaded">
+        <item quantity="one">Respaldado %1$d archivo (%2$s)</item>
+        <item quantity="many">Respaldados %1$d archivos (%2$s)</item>
+        <item quantity="other">Respaldados %1$d archivos (%2$s)</item>
+    </plurals>
+    <plurals name="notif_done_deleted">
+        <item quantity="one">Eliminado %d archivo antiguo</item>
+        <item quantity="many">Eliminados %d archivos antiguos</item>
+        <item quantity="other">Eliminados %d archivos antiguos</item>
+    </plurals>
+
+    <!-- Storage Path Helper -->
+    <string name="storage_internal">Almacenamiento interno</string>
+    <string name="storage_sd_card">Tarjeta SD</string>
+    <string name="storage_internal_prefix">Interno: %1$s</string>
+    <string name="storage_sd_root">SD (%1$s)</string>
+    <string name="storage_sd_prefix">SD (%1$s): %2$s</string>
+</resources>

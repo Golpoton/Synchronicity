@@ -46,10 +46,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.synchronicity.R
 import com.example.synchronicity.data.model.FolderMapping
 import com.example.synchronicity.data.model.SyncResultStatus
 import com.example.synchronicity.data.model.ThemeMode
@@ -154,7 +158,7 @@ fun HomeScreen(
 
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = "Poslední úspěšná synchronizace",
+                                text = stringResource(R.string.home_last_successful_sync),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -162,7 +166,7 @@ fun HomeScreen(
                                 text = if (settings.lastSuccessfulSyncTimestampMs > 0L) {
                                     formatTimestamp(settings.lastSuccessfulSyncTimestampMs)
                                 } else {
-                                    "Zatím neproběhla"
+                                    stringResource(R.string.home_never_synced)
                                 },
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold
@@ -208,9 +212,9 @@ fun HomeScreen(
                                 if (remainingSummary != null) {
                                     val etaLabel = progress.estimatedRemainingMs
                                         ?.let { NotificationHelper.formatDuration(it) }
-                                        ?: "počítám…"
+                                        ?: stringResource(R.string.home_eta_calculating)
                                     Text(
-                                        text = "Zbývá: $remainingSummary • Odhad: $etaLabel",
+                                        text = stringResource(R.string.home_remaining_eta, remainingSummary, etaLabel),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -241,7 +245,11 @@ fun HomeScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(if (progress.isPauseRequested) "Pozastavuji…" else "Pozastavit synchronizaci")
+                            Text(
+                                stringResource(
+                                    if (progress.isPauseRequested) R.string.home_pausing_sync else R.string.home_pause_sync
+                                )
+                            )
                         }
                     } else if (settings.isSyncPaused) {
                         Button(
@@ -255,7 +263,7 @@ fun HomeScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Obnovit synchronizaci")
+                            Text(stringResource(R.string.home_resume_sync))
                         }
                     } else {
                         Button(
@@ -269,7 +277,7 @@ fun HomeScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Synchronizovat nyní")
+                            Text(stringResource(R.string.home_sync_now))
                         }
                     }
                 }
@@ -284,7 +292,7 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Synchronizované složky",
+                    text = stringResource(R.string.home_synced_folders),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -295,7 +303,7 @@ fun HomeScreen(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Nastavit")
+                    Text(stringResource(R.string.home_configure))
                 }
             }
         }
@@ -317,21 +325,23 @@ fun HomeScreen(
                             modifier = Modifier.size(36.dp)
                         )
                         Text(
-                            text = if (settings.smbConfig.host.isBlank()) {
-                                "Aplikace ještě není nastavená"
-                            } else {
-                                "Zatím nemáte přidanou žádnou složku"
-                            },
+                            text = stringResource(
+                                if (settings.smbConfig.host.isBlank()) {
+                                    R.string.home_not_configured_title
+                                } else {
+                                    R.string.home_no_folders_title
+                                }
+                            ),
                             style = MaterialTheme.typography.titleSmall
                         )
                         Text(
-                            text = "Otevřete Nastavení a přidejte server i složky k zálohování.",
+                            text = stringResource(R.string.home_empty_setup_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Button(onClick = onOpenSettings) {
-                            Text("Otevřít nastavení")
+                            Text(stringResource(R.string.home_open_settings))
                         }
                     }
                 }
@@ -373,14 +383,14 @@ private fun OverallStatusBadge(
     okColor: androidx.compose.ui.graphics.Color,
     warnColor: androidx.compose.ui.graphics.Color
 ) {
-    val (icon, label, color) = when {
-        isRunning -> Triple(Icons.Rounded.Sync, "Synchronizace běží", MaterialTheme.colorScheme.primary)
-        isPaused -> Triple(Icons.Rounded.PauseCircleOutline, "Pozastaveno", warnColor)
-        !permissionsReady -> Triple(Icons.Rounded.WarningAmber, "Chybí oprávnění", MaterialTheme.colorScheme.error)
-        !isConfigured -> Triple(Icons.Rounded.WarningAmber, "Vyžaduje nastavení", warnColor)
-        lastStatus == SyncResultStatus.ERROR -> Triple(Icons.Rounded.ErrorOutline, "Poslední pokus selhal", MaterialTheme.colorScheme.error)
-        lastStatus == SyncResultStatus.SUCCESS -> Triple(Icons.Rounded.CheckCircle, "Vše v pořádku", okColor)
-        else -> Triple(Icons.Rounded.CheckCircle, "Připraveno k záloze", okColor)
+    val (icon, labelRes, color) = when {
+        isRunning -> Triple(Icons.Rounded.Sync, R.string.home_status_running, MaterialTheme.colorScheme.primary)
+        isPaused -> Triple(Icons.Rounded.PauseCircleOutline, R.string.home_status_paused, warnColor)
+        !permissionsReady -> Triple(Icons.Rounded.WarningAmber, R.string.home_status_missing_permissions, MaterialTheme.colorScheme.error)
+        !isConfigured -> Triple(Icons.Rounded.WarningAmber, R.string.home_status_needs_setup, warnColor)
+        lastStatus == SyncResultStatus.ERROR -> Triple(Icons.Rounded.ErrorOutline, R.string.home_status_last_failed, MaterialTheme.colorScheme.error)
+        lastStatus == SyncResultStatus.SUCCESS -> Triple(Icons.Rounded.CheckCircle, R.string.home_status_all_good, okColor)
+        else -> Triple(Icons.Rounded.CheckCircle, R.string.home_status_ready, okColor)
     }
 
     Row(
@@ -394,7 +404,7 @@ private fun OverallStatusBadge(
             modifier = Modifier.size(22.dp)
         )
         Text(
-            text = label,
+            text = stringResource(labelRes),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = color
@@ -432,27 +442,27 @@ private fun PermissionBannerCard(
                     tint = MaterialTheme.colorScheme.error
                 )
                 Text(
-                    text = "Chybějící oprávnění",
+                    text = stringResource(R.string.home_perm_banner_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
             }
             if (!hasStorage) {
                 Text(
-                    text = "Pro čtení fotek a bezpečné odmazávání starých souborů povolte Přístup ke všem souborům.",
+                    text = stringResource(R.string.home_perm_storage_desc),
                     style = MaterialTheme.typography.bodySmall
                 )
                 FilledTonalButton(onClick = onGrantStorage) {
-                    Text("Povolit přístup k souborům")
+                    Text(stringResource(R.string.home_perm_storage_btn))
                 }
             }
             if (!hasNotifications) {
                 Text(
-                    text = "Povolte oznámení, aby aplikace mohla hlásit dokončenou zálohu.",
+                    text = stringResource(R.string.home_perm_notif_desc),
                     style = MaterialTheme.typography.bodySmall
                 )
                 FilledTonalButton(onClick = onGrantNotifications) {
-                    Text("Povolit notifikace")
+                    Text(stringResource(R.string.home_perm_notif_btn))
                 }
             }
         }
@@ -485,9 +495,9 @@ private fun NetworkBadge(
             )
             Text(
                 text = when {
-                    !isOnWifi -> "Mimo Wi-Fi"
+                    !isOnWifi -> stringResource(R.string.home_network_offline_wifi)
                     !ssid.isNullOrBlank() -> ssid
-                    else -> "Wi-Fi aktivní"
+                    else -> stringResource(R.string.home_network_wifi_active)
                 },
                 style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
@@ -550,6 +560,7 @@ private fun FolderMappingOverviewCard(
     okColor: androidx.compose.ui.graphics.Color,
     warnColor: androidx.compose.ui.graphics.Color
 ) {
+    val context = LocalContext.current
     val effectiveShare = mapping.effectiveShareName(defaultShareName)
     val targetLabel = if (mapping.displayRemoteName == "/") {
         "\\\\$serverHost\\$effectiveShare"
@@ -572,11 +583,13 @@ private fun FolderMappingOverviewCard(
                     isOk -> Icons.Rounded.CheckCircle
                     else -> Icons.Rounded.WarningAmber
                 },
-                contentDescription = when {
-                    !mapping.enabled -> "Pozastaveno"
-                    isOk -> "V pořádku"
-                    else -> "Vyžaduje pozornost"
-                },
+                contentDescription = stringResource(
+                    when {
+                        !mapping.enabled -> R.string.home_folder_status_paused
+                        isOk -> R.string.home_folder_status_ok
+                        else -> R.string.home_folder_status_attention
+                    }
+                ),
                 tint = when {
                     !mapping.enabled -> MaterialTheme.colorScheme.onSurfaceVariant
                     isOk -> okColor
@@ -602,7 +615,7 @@ private fun FolderMappingOverviewCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = mapping.displayLocalName,
+                        text = mapping.displayLocalName(context),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
@@ -632,13 +645,13 @@ private fun FolderMappingOverviewCard(
 
                 if (!mapping.enabled) {
                     Text(
-                        text = "Pozastaveno",
+                        text = stringResource(R.string.home_folder_status_paused),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else if (localMissing) {
                     Text(
-                        text = "Složka v telefonu momentálně neexistuje",
+                        text = stringResource(R.string.home_folder_local_missing),
                         style = MaterialTheme.typography.labelSmall,
                         color = warnColor
                     )
@@ -653,32 +666,18 @@ private fun formatTimestamp(timestampMs: Long): String {
         .format(Date(timestampMs))
 }
 
-/** Formats remaining photo/video/other file counts into natural Czech wording. */
+/** Formats remaining photo/video/other file counts using localized plural rules. */
+@Composable
 private fun formatRemainingSummary(photos: Int, videos: Int, others: Int): String? {
     val parts = buildList {
         if (photos > 0) {
-            val unit = when (photos) {
-                1 -> "fotka"
-                in 2..4 -> "fotky"
-                else -> "fotek"
-            }
-            add("$photos $unit")
+            add(pluralStringResource(R.plurals.remaining_photos, photos, photos))
         }
         if (videos > 0) {
-            val unit = when (videos) {
-                1 -> "video"
-                in 2..4 -> "videa"
-                else -> "videí"
-            }
-            add("$videos $unit")
+            add(pluralStringResource(R.plurals.remaining_videos, videos, videos))
         }
         if (others > 0) {
-            val unit = when (others) {
-                1 -> "soubor"
-                in 2..4 -> "soubory"
-                else -> "souborů"
-            }
-            add("$others $unit")
+            add(pluralStringResource(R.plurals.remaining_other_files, others, others))
         }
     }
     return if (parts.isEmpty()) null else parts.joinToString(", ")
@@ -693,30 +692,30 @@ private fun HomeScreenPreview() {
                 uiState = MainUiState(
                     settings = com.example.synchronicity.data.model.AppSettings(
                         smbConfig = com.example.synchronicity.data.model.SmbConfig(
-                            host = "192.168.0.45",
-                            shareName = "Server_HQ"
+                            host = "192.168.1.50",
+                            shareName = "NAS_Share"
                         ),
                         folderMappings = listOf(
                             FolderMapping(
-                                localPath = "/storage/emulated/0/Documents/Test synchronizace",
-                                remoteShareName = "Server_HQ",
-                                remoteRelativePath = "Fotky_mobil"
+                                localPath = "/storage/emulated/0/DCIM/Camera",
+                                remoteShareName = "NAS_Share",
+                                remoteRelativePath = "Photos/Phone"
                             ),
                             FolderMapping(
                                 localPath = "/storage/9016-4EF8/DCIM/Camera",
                                 remoteShareName = "Disk2",
-                                remoteRelativePath = "Fotky_SD"
+                                remoteRelativePath = "Photos/SD_Card"
                             )
                         ),
                         lastSuccessfulSyncTimestampMs = 1_795_788_000_000L,
                         lastSyncStatus = SyncResultStatus.SUCCESS,
-                        lastSyncMessage = "Nahráno 42 souborů (23,3 MB)."
+                        lastSyncMessage = "Uploaded 42 files (23.3 MB)."
                     ),
                     environment = com.example.synchronicity.ui.EnvironmentStatus(
                         hasStoragePermission = true,
                         hasNotificationPermission = true,
                         isOnWifi = true,
-                        currentWifiSsid = "TP-Link_F3AB"
+                        currentWifiSsid = "Home-WiFi"
                     )
                 ),
                 onSyncNow = {},
@@ -739,26 +738,26 @@ private fun HomeScreenDarkPreview() {
                 uiState = MainUiState(
                     settings = com.example.synchronicity.data.model.AppSettings(
                         smbConfig = com.example.synchronicity.data.model.SmbConfig(
-                            host = "192.168.0.45",
-                            shareName = "Server_HQ"
+                            host = "192.168.1.50",
+                            shareName = "NAS_Share"
                         ),
                         folderMappings = listOf(
                             FolderMapping(
-                                localPath = "/storage/emulated/0/Documents/Test synchronizace",
-                                remoteShareName = "Server_HQ",
-                                remoteRelativePath = "Fotky_mobil"
+                                localPath = "/storage/emulated/0/DCIM/Camera",
+                                remoteShareName = "NAS_Share",
+                                remoteRelativePath = "Photos/Phone"
                             )
                         ),
                         lastSuccessfulSyncTimestampMs = 1_795_788_000_000L,
                         lastSyncStatus = SyncResultStatus.SUCCESS,
-                        lastSyncMessage = "Nahráno 42 souborů (23,3 MB).",
+                        lastSyncMessage = "Uploaded 42 files (23.3 MB).",
                         themeMode = ThemeMode.DARK
                     ),
                     environment = com.example.synchronicity.ui.EnvironmentStatus(
                         hasStoragePermission = true,
                         hasNotificationPermission = true,
                         isOnWifi = true,
-                        currentWifiSsid = "TP-Link_F3AB"
+                        currentWifiSsid = "Home-WiFi"
                     )
                 ),
                 onSyncNow = {},

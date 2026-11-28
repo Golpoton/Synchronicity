@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -64,6 +65,7 @@ import com.example.synchronicity.ui.theme.SynchronicityTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        (application as? SynchronicityApp)?.container?.notificationHelper?.ensureChannels()
         enableEdgeToEdge()
         setContent {
             SynchronicityAppRoot()
@@ -188,7 +190,7 @@ private fun SynchronicityAppRoot(
                             IconButton(onClick = { activeSettingsSection = null }) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = "Zpět"
+                                    contentDescription = stringResource(R.string.nav_back)
                                 )
                             }
                         }
@@ -196,9 +198,9 @@ private fun SynchronicityAppRoot(
                     title = {
                         Text(
                             text = when {
-                                isSettingsDetail -> activeSettingsSection!!.title
-                                currentRoute == AppRoute.SETTINGS.route -> "Nastavení"
-                                else -> "Synchronicity"
+                                isSettingsDetail -> stringResource(activeSettingsSection!!.titleRes)
+                                currentRoute == AppRoute.SETTINGS.route -> stringResource(R.string.title_settings)
+                                else -> stringResource(R.string.app_name)
                             },
                             fontWeight = FontWeight.SemiBold
                         )
@@ -213,13 +215,13 @@ private fun SynchronicityAppRoot(
                             selected = currentRoute == AppRoute.HOME.route,
                             onClick = { navigateTo(AppRoute.HOME) },
                             icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
-                            label = { Text("Přehled") }
+                            label = { Text(stringResource(R.string.nav_overview)) }
                         )
                         NavigationBarItem(
                             selected = currentRoute == AppRoute.SETTINGS.route,
                             onClick = { navigateTo(AppRoute.SETTINGS) },
                             icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
-                            label = { Text("Nastavení") }
+                            label = { Text(stringResource(R.string.nav_settings)) }
                         )
                     }
                 }
@@ -236,13 +238,13 @@ private fun SynchronicityAppRoot(
                             selected = currentRoute == AppRoute.HOME.route,
                             onClick = { navigateTo(AppRoute.HOME) },
                             icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
-                            label = { Text("Přehled") }
+                            label = { Text(stringResource(R.string.nav_overview)) }
                         )
                         NavigationRailItem(
                             selected = currentRoute == AppRoute.SETTINGS.route,
                             onClick = { navigateTo(AppRoute.SETTINGS) },
                             icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
-                            label = { Text("Nastavení") }
+                            label = { Text(stringResource(R.string.nav_settings)) }
                         )
                     }
                 }
@@ -254,60 +256,61 @@ private fun SynchronicityAppRoot(
                         .weight(1f)
                         .fillMaxSize()
                 ) {
-                composable(AppRoute.HOME.route) {
-                    HomeScreen(
-                        uiState = uiState,
-                        onSyncNow = viewModel::triggerManualSyncNow,
-                        onPauseSync = viewModel::pauseSync,
-                        onResumeSync = viewModel::resumeSync,
-                        onOpenSettings = { navigateTo(AppRoute.SETTINGS) },
-                        onRequestStoragePermission = openAllFilesSettings,
-                        onRequestNotificationPermission = {
-                            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    )
-                }
+                    composable(AppRoute.HOME.route) {
+                        HomeScreen(
+                            uiState = uiState,
+                            onSyncNow = viewModel::triggerManualSyncNow,
+                            onPauseSync = viewModel::pauseSync,
+                            onResumeSync = viewModel::resumeSync,
+                            onOpenSettings = { navigateTo(AppRoute.SETTINGS) },
+                            onRequestStoragePermission = openAllFilesSettings,
+                            onRequestNotificationPermission = {
+                                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        )
+                    }
 
-                composable(AppRoute.SETTINGS.route) {
-                    SettingsScreen(
-                        uiState = uiState,
-                        activeSection = activeSettingsSection,
-                        onSelectSection = { activeSettingsSection = it },
-                        onSaveSmbConfig = viewModel::saveSmbConfig,
-                        onTestSmbConnection = viewModel::testSmbConnection,
-                        onClearSmbTest = viewModel::clearSmbTestState,
-                        onStartDiscovery = viewModel::startServerDiscovery,
-                        onStopDiscovery = viewModel::stopServerDiscovery,
-                        onBrowseSmb = viewModel::browseSmbLocation,
-                        onCreateSmbFolder = viewModel::createSmbDirectory,
-                        onUpsertFolderMapping = viewModel::upsertFolderMapping,
-                        onToggleFolderMapping = viewModel::toggleFolderMapping,
-                        onRemoveFolderMapping = viewModel::removeFolderMapping,
-                        onUpdateFrequency = viewModel::updateFrequency,
-                        onUpdateNetworkRestriction = viewModel::updateNetworkRestriction,
-                        onUpdateAutoDelete = viewModel::updateAutoDelete,
-                        onUpdateThemeMode = viewModel::updateThemeMode,
-                        onRequestStoragePermission = openAllFilesSettings,
-                        onRequestNotificationPermission = {
-                            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        },
-                        onRequestLocationPermission = {
-                            locationLauncher.launch(
-                                arrayOf(
-                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                    composable(AppRoute.SETTINGS.route) {
+                        SettingsScreen(
+                            uiState = uiState,
+                            activeSection = activeSettingsSection,
+                            onSelectSection = { activeSettingsSection = it },
+                            onSaveSmbConfig = viewModel::saveSmbConfig,
+                            onTestSmbConnection = viewModel::testSmbConnection,
+                            onClearSmbTest = viewModel::clearSmbTestState,
+                            onStartDiscovery = viewModel::startServerDiscovery,
+                            onStopDiscovery = viewModel::stopServerDiscovery,
+                            onBrowseSmb = viewModel::browseSmbLocation,
+                            onCreateSmbFolder = viewModel::createSmbDirectory,
+                            onUpsertFolderMapping = viewModel::upsertFolderMapping,
+                            onToggleFolderMapping = viewModel::toggleFolderMapping,
+                            onRemoveFolderMapping = viewModel::removeFolderMapping,
+                            onUpdateFrequency = viewModel::updateFrequency,
+                            onUpdateNetworkRestriction = viewModel::updateNetworkRestriction,
+                            onUpdateAutoDelete = viewModel::updateAutoDelete,
+                            onUpdateThemeMode = viewModel::updateThemeMode,
+                            onUpdateAppLanguage = viewModel::updateAppLanguage,
+                            onRequestStoragePermission = openAllFilesSettings,
+                            onRequestNotificationPermission = {
+                                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            },
+                            onRequestLocationPermission = {
+                                locationLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    )
                                 )
-                            )
-                        },
-                        onRequestBackgroundLocationPermission = {
-                            bgLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                        },
-                        onRequestBatteryOptimization = openBatteryOptimizationSettings,
-                        onOpenLocationSettings = openLocationSettings,
-                        onRefreshEnvironment = viewModel::refreshEnvironmentStatus
-                    )
+                            },
+                            onRequestBackgroundLocationPermission = {
+                                bgLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                            },
+                            onRequestBatteryOptimization = openBatteryOptimizationSettings,
+                            onOpenLocationSettings = openLocationSettings,
+                            onRefreshEnvironment = viewModel::refreshEnvironmentStatus
+                        )
+                    }
                 }
-            }
             }
         }
     }

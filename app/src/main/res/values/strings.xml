@@ -1,3 +1,347 @@
 <resources>
     <string name="app_name">Synchronicity</string>
+
+    <!-- Navigation & Common Actions -->
+    <string name="nav_back">Back</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_settings">Settings</string>
+    <string name="title_settings">Settings</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_done">Done</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_decrease">Decrease</string>
+    <string name="action_increase">Increase</string>
+
+    <!-- Home Screen -->
+    <string name="home_last_successful_sync">Last successful sync</string>
+    <string name="home_never_synced">Not synced yet</string>
+    <string name="home_eta_calculating">calculating…</string>
+    <string name="home_remaining_eta">Remaining: %1$s • Est.: %2$s</string>
+    <string name="home_pausing_sync">Pausing…</string>
+    <string name="home_pause_sync">Pause sync</string>
+    <string name="home_resume_sync">Resume sync</string>
+    <string name="home_sync_now">Sync now</string>
+    <string name="home_synced_folders">Synced folders</string>
+    <string name="home_configure">Configure</string>
+    <string name="home_not_configured_title">App is not configured yet</string>
+    <string name="home_no_folders_title">No folders added yet</string>
+    <string name="home_empty_setup_hint">Open Settings to add a server and folders to back up.</string>
+    <string name="home_open_settings">Open settings</string>
+
+    <string name="home_status_running">Syncing</string>
+    <string name="home_status_paused">Paused</string>
+    <string name="home_status_missing_permissions">Missing permissions</string>
+    <string name="home_status_needs_setup">Setup required</string>
+    <string name="home_status_last_failed">Last attempt failed</string>
+    <string name="home_status_all_good">Everything is up to date</string>
+    <string name="home_status_ready">Ready to back up</string>
+
+    <string name="home_perm_banner_title">Missing permissions</string>
+    <string name="home_perm_storage_desc">Allow All Files Access to read photos and safely remove old backed-up files.</string>
+    <string name="home_perm_storage_btn">Allow file access</string>
+    <string name="home_perm_notif_desc">Allow notifications so the app can report completed backups.</string>
+    <string name="home_perm_notif_btn">Allow notifications</string>
+
+    <string name="home_network_offline_wifi">Not on Wi-Fi</string>
+    <string name="home_network_wifi_active">Wi-Fi active</string>
+
+    <string name="home_folder_status_paused">Paused</string>
+    <string name="home_folder_status_ok">OK</string>
+    <string name="home_folder_status_attention">Needs attention</string>
+    <string name="home_folder_local_missing">Folder does not currently exist on the device</string>
+
+    <plurals name="remaining_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="remaining_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="remaining_other_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+
+    <!-- Settings Hub & Sections -->
+    <string name="settings_section_server">Server (NAS / SMB)</string>
+    <string name="settings_section_folders">Synced folders</string>
+    <string name="settings_section_schedule">Sync frequency</string>
+    <string name="settings_section_wifi">Home Wi-Fi</string>
+    <string name="settings_section_auto_delete">Auto-delete</string>
+    <string name="settings_section_appearance">App appearance</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_section_permissions">App permissions</string>
+
+    <string name="settings_cat_backup_server">BACKUP &amp; SERVER</string>
+    <string name="settings_cat_sync_rules">SYNC RULES</string>
+    <string name="settings_cat_app">APPLICATION</string>
+
+    <string name="settings_val_not_configured">Not configured</string>
+    <string name="settings_val_none_folders">None</string>
+    <plurals name="settings_val_active_folders">
+        <item quantity="one">%d active</item>
+        <item quantity="other">%d active</item>
+    </plurals>
+    <string name="settings_val_every_hours">Every %1$d h</string>
+    <string name="settings_val_after_photo">After photo (+%1$d min)</string>
+    <string name="settings_val_wifi_not_set">Not set</string>
+    <string name="settings_val_wifi_any">Any Wi-Fi</string>
+    <plurals name="settings_val_after_days">
+        <item quantity="one">After %d day</item>
+        <item quantity="other">After %d days</item>
+    </plurals>
+    <string name="settings_val_disabled">Off</string>
+    <string name="settings_val_theme_system">System</string>
+    <string name="settings_val_theme_light">Light</string>
+    <string name="settings_val_theme_dark">Dark</string>
+    <string name="settings_val_lang_system">System</string>
+    <string name="settings_val_lang_cs">Čeština</string>
+    <string name="settings_val_lang_en">English</string>
+    <string name="settings_val_lang_de">Deutsch</string>
+    <string name="settings_val_lang_es">Español</string>
+    <string name="settings_val_perms_all_granted">All allowed</string>
+    <string name="settings_val_perms_attention">Needs attention</string>
+    <string name="settings_autosave_hint">Changes are saved automatically</string>
+
+    <!-- Settings: Server -->
+    <string name="settings_server_info">Connect to your home server (NAS / OpenMediaVault) on the local network.</string>
+    <string name="settings_server_login_title">Server login</string>
+    <string name="settings_server_find_auto">Find server on network automatically</string>
+    <string name="settings_server_host_label">Server address (IP)</string>
+    <string name="settings_server_port_label">Port</string>
+    <string name="settings_server_anonymous">Connect without password (anonymous)</string>
+    <string name="settings_server_username">Username</string>
+    <string name="settings_server_password">Password</string>
+    <string name="settings_server_show_password">Show password</string>
+    <string name="settings_server_test">Test</string>
+
+    <!-- Settings: Folders -->
+    <string name="settings_folders_info">Select folders on your phone or SD card and choose where to store them on the server.</string>
+    <string name="settings_folders_need_server_title">Set up a server first</string>
+    <string name="settings_folders_need_server_desc">Enter the server address first so you can browse its drives and folders.</string>
+    <string name="settings_folders_open_server">Open server settings</string>
+    <string name="settings_folders_card_title">Folders to back up</string>
+    <string name="settings_folders_empty">No folders added yet. Tap the button below to select a folder from your phone or SD card.</string>
+    <string name="settings_folders_active">Active</string>
+    <string name="settings_folders_paused">Paused</string>
+    <string name="settings_folders_add">Add folder to back up</string>
+
+    <string name="media_filter_photos_videos">Photos &amp; videos</string>
+    <string name="media_filter_all_files">All files</string>
+    <string name="sort_mode_by_year">By year</string>
+    <string name="sort_mode_by_year_subfolders">Year + subfolders</string>
+    <string name="sort_mode_keep_structure">Original structure</string>
+
+    <!-- Settings: Schedule -->
+    <string name="settings_schedule_info">Synchronization always runs over Wi-Fi only, never over mobile data.</string>
+    <string name="settings_schedule_card_title">When to run backups</string>
+    <string name="settings_schedule_periodic_title">Periodically at interval</string>
+    <string name="settings_schedule_periodic_desc">Automatically checks for new photos</string>
+    <string name="settings_schedule_check_every">Check every</string>
+    <string name="settings_unit_hours">%1$d h</string>
+    <string name="settings_schedule_new_file_title">After taking a new photo</string>
+    <string name="settings_schedule_new_file_desc">Waits so you have time to delete unwanted shots</string>
+    <string name="settings_schedule_delay_before_upload">Delay before upload</string>
+    <string name="settings_unit_minutes">%1$d min</string>
+
+    <!-- Settings: Home Wi-Fi -->
+    <string name="settings_wifi_info">If you restrict backups to your home Wi-Fi, the app will not try to connect on other networks.</string>
+    <string name="settings_wifi_restrict_title">Back up only on specific Wi-Fi</string>
+    <string name="settings_wifi_restrict_desc">Recommended for a home server</string>
+    <string name="settings_wifi_ssid_label">Home Wi-Fi name (SSID)</string>
+    <string name="settings_wifi_use_current">Use current Wi-Fi (%1$s)</string>
+    <string name="settings_wifi_detect_current">Detect current Wi-Fi</string>
+    <string name="settings_wifi_save_ssid">Save Wi-Fi name</string>
+    <string name="settings_wifi_diag_title">Wi-Fi name detection check</string>
+    <string name="settings_wifi_current_label">Current Wi-Fi: %1$s</string>
+    <string name="settings_wifi_unknown">unknown</string>
+    <string name="settings_wifi_gps_on">Location (GPS) is enabled on the device</string>
+    <string name="settings_wifi_gps_off">Location (GPS) is off – Android hides the Wi-Fi name without it</string>
+    <string name="settings_wifi_loc_ok">Location permission is granted</string>
+    <string name="settings_wifi_loc_missing">App location permission is missing</string>
+    <string name="settings_wifi_bg_loc_ok">Background location (Allow all the time) is granted</string>
+    <string name="settings_wifi_bg_loc_missing">Background location permission is missing (required for automatic backup)</string>
+    <string name="settings_wifi_enable_gps_btn">Enable Location in device settings</string>
+    <string name="settings_wifi_grant_loc_btn">Allow location permission</string>
+    <string name="settings_wifi_grant_bg_loc_btn">Allow location all the time (background)</string>
+
+    <!-- Settings: Auto-delete -->
+    <string name="settings_autodelete_info">Before deleting, the app always re-verifies directly on the server that the file is stored there. Unbacked-up photos are never deleted.</string>
+    <string name="settings_autodelete_card_title">Free up phone storage</string>
+    <string name="settings_autodelete_toggle_title">Delete old backed-up files</string>
+    <string name="settings_autodelete_toggle_desc">Safe verification before every deletion</string>
+    <string name="settings_autodelete_after_label">Delete from phone after</string>
+    <plurals name="days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_appearance_card_title">App color theme</string>
+    <string name="settings_theme_system_title">System default</string>
+    <string name="settings_theme_system_desc">Automatically follow device settings</string>
+    <string name="settings_theme_light_title">Light theme</string>
+    <string name="settings_theme_light_desc">Light gray background and dark text</string>
+    <string name="settings_theme_dark_title">Dark theme</string>
+    <string name="settings_theme_dark_desc">Dark blue-gray night theme</string>
+
+    <!-- Settings: Language -->
+    <string name="settings_language_info">Choose the display language for the app. If your device language is not supported, English is used automatically.</string>
+    <string name="settings_language_card_title">App language</string>
+    <string name="settings_lang_system_title">System default</string>
+    <string name="settings_lang_system_desc">Follow device language (English if unavailable)</string>
+    <string name="settings_lang_cs_title">Čeština</string>
+    <string name="settings_lang_cs_desc">Czech</string>
+    <string name="settings_lang_en_title">English</string>
+    <string name="settings_lang_en_desc">English</string>
+    <string name="settings_lang_de_title">Deutsch</string>
+    <string name="settings_lang_de_desc">German</string>
+    <string name="settings_lang_es_title">Español</string>
+    <string name="settings_lang_es_desc">Spanish</string>
+
+    <!-- Settings: Permissions -->
+    <string name="settings_perms_info">For reliable backups of large photo libraries with the screen off, we recommend allowing unrestricted battery usage.</string>
+    <string name="settings_perms_battery_title">Unrestricted battery (don\'t kill when sleeping)</string>
+    <string name="settings_perms_battery_desc">Prevents Android from stopping long background backups.</string>
+    <string name="settings_perms_storage_title">File access (phone and SD card)</string>
+    <string name="settings_perms_notif_title">Backup completion notifications</string>
+    <string name="settings_perms_loc_title">Location (to detect Wi-Fi name)</string>
+    <string name="settings_perms_bg_loc_title">Background location (automatic backup)</string>
+    <string name="settings_perm_granted">Allowed</string>
+    <string name="settings_perm_allow">Allow</string>
+
+    <!-- Dialogs -->
+    <string name="mapping_default_remote_folder">Photos</string>
+    <string name="mapping_picker_uri_error">Could not convert the selected folder to a path. Try the built-in browser below.</string>
+    <string name="mapping_dialog_add_title">Add folder to sync</string>
+    <string name="mapping_dialog_edit_title">Edit folder</string>
+    <string name="mapping_step1_title">1. Source folder (Phone / SD card)</string>
+    <string name="mapping_pick_system_btn">Choose in system (Internal &amp; SD card)</string>
+    <string name="mapping_pick_manual_btn">Or browse manually (incl. Downloads)</string>
+    <string name="mapping_local_folder_label">Selected folder on phone</string>
+    <string name="mapping_step2_title">2. Destination on server</string>
+    <string name="mapping_pick_smb_btn">Choose share and folder on server</string>
+    <string name="mapping_smb_share_label">Shared drive on server</string>
+    <string name="mapping_smb_share_placeholder">e.g. Disk1</string>
+    <string name="mapping_smb_folder_label">Target folder on drive</string>
+    <string name="mapping_smb_folder_placeholder">e.g. Photos (leave empty for root)</string>
+    <string name="mapping_step3_title">3. File types and sorting</string>
+    <string name="mapping_filter_media_title">Photos &amp; videos</string>
+    <string name="mapping_filter_media_desc">Images (JPG, PNG, HEIC, RAW…) and videos</string>
+    <string name="mapping_filter_all_title">All files</string>
+    <string name="mapping_filter_all_desc">Any file in the selected folder</string>
+    <string name="mapping_sort_year_title">Photos by year</string>
+    <string name="mapping_sort_year_desc">e.g. 2026/IMG_1234.jpg (from EXIF / date taken)</string>
+    <string name="mapping_sort_year_sub_title">By year + keep subfolders</string>
+    <string name="mapping_sort_year_sub_desc">e.g. 2026/Vacation/IMG_1234.jpg</string>
+    <string name="mapping_sort_keep_title">Keep original structure</string>
+    <string name="mapping_sort_keep_desc">No sorting by year (suitable for general files)</string>
+
+    <string name="local_picker_title">Select folder on phone</string>
+    <string name="local_picker_perm_required">All Files Access is required to browse folders and safely auto-delete old files.</string>
+    <string name="local_picker_no_subfolders">No subfolders.</string>
+    <string name="local_picker_select_btn">Select this folder</string>
+
+    <string name="discovery_title">Find SMB on network</string>
+    <string name="discovery_rescan">Scan again</string>
+    <string name="discovery_scanning">Scanning mDNS and local network (port 445)…</string>
+    <string name="discovery_empty">No SMB server found automatically. Check your home Wi-Fi connection or enter the address manually.</string>
+
+    <string name="smb_browser_root_title">\\%1$s (shared drives / folders)</string>
+    <string name="smb_browser_title">Server explorer</string>
+    <string name="smb_browser_create_folder_cd">Create new folder</string>
+    <string name="smb_browser_up_cd">Up one level</string>
+    <string name="smb_browser_new_folder_label">New folder name</string>
+    <string name="smb_browser_create_btn">Create</string>
+    <string name="smb_browser_no_shares">The server returned no shared folders (or requires authentication).</string>
+    <string name="smb_browser_share_subtitle">Shared folder / drive</string>
+    <string name="smb_browser_empty_folder">This folder is empty. You can create a new folder using the icon at the top right or select this folder directly.</string>
+    <string name="smb_browser_select_share">Select drive \'%1$s\'</string>
+    <string name="smb_browser_select_folder">Select this folder</string>
+
+    <!-- ViewModel & SMB Client -->
+    <string name="smb_test_in_progress">Testing connection…</string>
+    <string name="smb_test_failed">Connection failed.</string>
+    <string name="smb_error_list_shares">Failed to load shared folders on server.</string>
+    <string name="smb_error_list_entries">Failed to load folder contents.</string>
+    <string name="smb_error_create_folder">Failed to create folder.</string>
+    <string name="smb_err_host_empty">SMB server address is empty.</string>
+    <string name="smb_err_share_empty">Share name is empty.</string>
+    <string name="smb_err_not_disk_share">Share \'%1$s\' is not a disk storage share.</string>
+    <string name="smb_err_enter_host">Enter server IP address or hostname.</string>
+    <string name="smb_test_ok_with_shares">Connection to %1$s:%2$d works (SMB %3$s). Found shares: %4$s.</string>
+    <string name="smb_test_ok">Connection and login to %1$s:%2$d work (SMB %3$s).</string>
+    <string name="smb_err_share_not_volume">Share \'%1$s\' is not a disk volume.</string>
+    <string name="smb_test_ok_share">Connected to \\\\%1$s\\%2$s (SMB %3$s).</string>
+    <string name="smb_err_local_missing">Local file does not exist: %1$s</string>
+    <string name="smb_err_transfer_paused">Transfer was paused.</string>
+    <string name="smb_err_write_mismatch">SMB write error (%1$d != %2$d): %3$s</string>
+    <string name="smb_err_verify_missing">Could not verify uploaded file on server: %1$s</string>
+    <string name="smb_err_verify_size">Uploaded file size mismatch (%1$d != %2$d): %3$s</string>
+
+    <!-- Sync Engine -->
+    <string name="sync_paused_by_user">Synchronization paused by user.</string>
+    <string name="sync_pausing">Pausing synchronization…</string>
+    <string name="sync_is_paused">Synchronization is paused.</string>
+    <string name="sync_missing_storage_perm">All Files Access permission is missing.</string>
+    <string name="sync_missing_config">Configure an SMB server and at least one synced folder.</string>
+    <string name="sync_not_on_local_network">Device is not connected to a local Wi-Fi/LAN network.</string>
+    <string name="sync_location_disabled">Location (GPS) must be turned on to verify your home Wi-Fi (SSID).</string>
+    <string name="sync_location_perm_missing">Location permission is required to verify your home Wi-Fi (SSID).</string>
+    <string name="sync_unknown_wifi">unknown Wi-Fi</string>
+    <string name="sync_wrong_wifi">Connected to \'%1$s\', waiting for home \'%2$s\'.</string>
+    <string name="sync_scanning_files">Scanning local files…</string>
+    <plurals name="sync_preparing_transfer">
+        <item quantity="one">Preparing transfer (%d file)…</item>
+        <item quantity="other">Preparing transfer (%d files)…</item>
+    </plurals>
+    <string name="sync_share_connect_error">Failed to connect to SMB share \'%1$s\'.</string>
+    <string name="sync_uploading_progress">Uploading (%1$d/%2$d) → %3$s</string>
+    <string name="sync_checking_old_files">Checking old backed-up files (%1$s)…</string>
+    <string name="sync_interrupted_by_system">Synchronization was interrupted by the system and will resume automatically.</string>
+    <string name="sync_unexpected_error">Unexpected error during synchronization.</string>
+    <string name="sync_result_up_to_date">Everything is up to date, no new files.</string>
+    <string name="sync_result_uploaded_and_deleted">Uploaded %1$d (%2$s), deleted %3$d old.</string>
+    <plurals name="sync_result_uploaded_only">
+        <item quantity="one">Uploaded %1$d file (%2$s).</item>
+        <item quantity="other">Uploaded %1$d files (%2$s).</item>
+    </plurals>
+    <plurals name="sync_result_deleted_only">
+        <item quantity="one">Deleted %d old backed-up file.</item>
+        <item quantity="other">Deleted %d old backed-up files.</item>
+    </plurals>
+    <plurals name="sync_result_paused_uploaded">
+        <item quantity="one">Synchronization paused (uploaded %1$d file, %2$s).</item>
+        <item quantity="other">Synchronization paused (uploaded %1$d files, %2$s).</item>
+    </plurals>
+
+    <!-- Notifications -->
+    <string name="notif_channel_results_name">Sync results</string>
+    <string name="notif_channel_results_desc">Notifications about newly backed-up or cleaned-up files</string>
+    <string name="notif_channel_progress_name">Sync progress</string>
+    <string name="notif_channel_progress_desc">Ongoing background file transfer progress</string>
+    <string name="notif_fg_default_msg">Backing up files to SMB server…</string>
+    <string name="notif_fg_backing_up">Backing up files…</string>
+    <string name="notif_action_pause">Pause</string>
+    <string name="notif_done_title">Synchronization complete</string>
+    <plurals name="notif_done_uploaded">
+        <item quantity="one">Backed up %1$d file (%2$s)</item>
+        <item quantity="other">Backed up %1$d files (%2$s)</item>
+    </plurals>
+    <plurals name="notif_done_deleted">
+        <item quantity="one">Deleted %d old file</item>
+        <item quantity="other">Deleted %d old files</item>
+    </plurals>
+
+    <!-- Storage Path Helper -->
+    <string name="storage_internal">Internal storage</string>
+    <string name="storage_sd_card">SD card</string>
+    <string name="storage_internal_prefix">Internal: %1$s</string>
+    <string name="storage_sd_root">SD (%1$s)</string>
+    <string name="storage_sd_prefix">SD (%1$s): %2$s</string>
 </resources>

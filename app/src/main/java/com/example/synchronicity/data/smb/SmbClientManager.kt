@@ -1,5 +1,7 @@
 package com.example.synchronicity.data.smb
 
+import android.content.Context
+import com.example.synchronicity.R
 import com.example.synchronicity.data.model.SmbConfig
 import com.hierynomus.msdtyp.AccessMask
 import com.hierynomus.msfscc.FileAttributes
@@ -73,7 +75,7 @@ class SmbSessionHandle(
  * - Atomic uploads (.tmp -> rename -> size verification)
  * - Remote existence & size verification prior to local deletion
  */
-class SmbClientManager {
+class SmbClientManager(private val context: Context) {
 
     private fun createClient(): SMBClient {
         val cfg = com.hierynomus.smbj.SmbConfig.builder()
@@ -105,8 +107,8 @@ class SmbClientManager {
         withContext(Dispatchers.IO) {
             runCatching {
                 val targetShare = shareOverride?.trim()?.takeIf { it.isNotEmpty() } ?: config.shareName.trim()
-                require(config.host.isNotBlank()) { "Adresa SMB serveru není vyplněná." }
-                require(targetShare.isNotBlank()) { "Název sdílené složky (share) není vyplněný." }
+                require(config.host.isNotBlank()) { context.getString(R.string.smb_err_host_empty) }
+                require(targetShare.isNotBlank()) { context.getString(R.string.smb_err_share_empty) }
 
                 val client = createClient()
                 try {
@@ -114,7 +116,7 @@ class SmbClientManager {
                     val session = connection.authenticate(buildAuthContext(config))
                     val share = session.connectShare(targetShare)
                     val diskShare = (share as? DiskShare)
-                        ?: error("Sdílená složka '$targetShare' není diskové úložiště.")
+                        ?: error(context.getString(R.string.smb_err_not_disk_share, targetShare))
                     SmbSessionHandle(client, connection, session, diskShare)
                 } catch (t: Throwable) {
                     runCatching { client.close() }
@@ -129,7 +131,7 @@ class SmbClientManager {
      */
     suspend fun listShares(config: SmbConfig): Result<List<SmbShareInfo>> = withContext(Dispatchers.IO) {
         runCatching {
-            require(config.host.isNotBlank()) { "Zadejte IP adresu nebo název serveru." }
+            require(config.host.isNotBlank()) { context.getString(R.string.smb_err_enter_host) }
             val client = createClient()
             try {
                 client.connect(config.host.trim(), config.port).use { connection ->
@@ -168,7 +170,7 @@ class SmbClientManager {
      */
     suspend fun testConnection(config: SmbConfig): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            require(config.host.isNotBlank()) { "Zadejte IP adresu nebo název serveru." }
+            require(config.host.isNotBlank()) { context.getString(R.string.smb_err_enter_host) }
             val client = createClient()
             try {
                 client.connect(config.host.trim(), config.port).use { connection ->
@@ -182,18 +184,34 @@ class SmbClientManager {
                             }.getOrDefault(emptyList())
 
                             if (discovered.isNotEmpty()) {
-                                "Připojení k ${config.host}:${config.port} funguje (SMB ${connection.negotiatedProtocol.dialect}). Nalezené disky: ${discovered.joinToString(", ")}."
+                                context.getString(
+                                    R.string.smb_test_ok_with_shares,
+                                    config.host,
+                                    config.port,
+                                    connection.negotiatedProtocol.dialect.toString(),
+                                    discovered.joinToString(", ")
+                                )
                             } else {
-                                "Připojení k ${config.host}:${config.port} i přihlášení funguje (SMB ${connection.negotiatedProtocol.dialect})."
+                                context.getString(
+                                    R.string.smb_test_ok,
+                                    config.host,
+                                    config.port,
+                                    connection.negotiatedProtocol.dialect.toString()
+                                )
                             }
                         } else {
                             val share = session.connectShare(config.shareName.trim())
                             val diskShare = (share as? DiskShare)
-                                ?: error("Sdílení '${config.shareName}' není diskový svazek.")
+                                ?: error(context.getString(R.string.smb_err_share_not_volume, config.shareName))
                             diskShare.use {
                                 it.list("")
                             }
-                            "Připojeno k \\\\${config.host}\\${config.shareName} (SMB ${connection.negotiatedProtocol.dialect})."
+                            context.getString(
+                                R.string.smb_test_ok_share,
+                                config.host,
+                                config.shareName,
+                                connection.negotiatedProtocol.dialect.toString()
+                            )
                         }
                     }
                 }
@@ -300,7 +318,9 @@ class SmbClientManager {
         desiredRelativePath: String,
         shouldAbort: () -> Boolean = { false }
     ): SmbUploadResult {
-        require(localFile.exists() && localFile.isFile) { "Lokální soubor neexistuje: ${localFile.absolutePath}" }
+        require(localFile.exists() && localFile.isFile) {
+            context.getString(R.string.smb_err_local_missing, localFile.absolutePath)
+        }
         val localSize = localFile.length()
 
         val normalized = desiredRelativePath.replace('\\', '/').trim('/')
@@ -350,7 +370,7 @@ class SmbClientManager {
                         var fileOffset = 0L
                         while (true) {
                             if (shouldAbort()) {
-                                throw CancellationException("Přenos byl pozastaven.")
+                                throw CancellationException(context.getString(R.string.smb_err_transfer_paused))
                             }
                             val chunk = ByteArray(BUFFER_SIZE)
                             var totalRead = 0
@@ -367,24 +387,34 @@ class SmbClientManager {
 
                             while (inFlight.size >= MAX_IN_FLIGHT_WRITES) {
                                 if (shouldAbort()) {
-                                    throw CancellationException("Přenos byl pozastaven.")
+                                    throw CancellationException(context.getString(R.string.smb_err_transfer_paused))
                                 }
                                 val (oldestFuture, expectedBytes) = inFlight.removeFirst()
                                 val written = oldestFuture.get(60, TimeUnit.SECONDS)
                                 check(written == expectedBytes) {
-                                    "Chyba zápisu SMB ($written != $expectedBytes): $resolvedRelativePath"
+                                    context.getString(
+                                        R.string.smb_err_write_mismatch,
+                                        written,
+                                        expectedBytes,
+                                        resolvedRelativePath
+                                    )
                                 }
                             }
                         }
 
                         while (inFlight.isNotEmpty()) {
                             if (shouldAbort()) {
-                                throw CancellationException("Přenos byl pozastaven.")
+                                throw CancellationException(context.getString(R.string.smb_err_transfer_paused))
                             }
                             val (future, expectedBytes) = inFlight.removeFirst()
                             val written = future.get(60, TimeUnit.SECONDS)
                             check(written == expectedBytes) {
-                                "Chyba zápisu SMB ($written != $expectedBytes): $resolvedRelativePath"
+                                context.getString(
+                                    R.string.smb_err_write_mismatch,
+                                    written,
+                                    expectedBytes,
+                                    resolvedRelativePath
+                                )
                             }
                         }
                     }
@@ -408,9 +438,14 @@ class SmbClientManager {
 
             // Confirm the final file exists and has the exact expected byte length
             val verifiedSize = getRemoteFileSize(diskShare, resolvedRelativePath)
-                ?: error("Soubor se po nahrání nepodařilo na serveru ověřit: $resolvedRelativePath")
+                ?: error(context.getString(R.string.smb_err_verify_missing, resolvedRelativePath))
             check(verifiedSize == localSize) {
-                "Velikost nahraného souboru nesouhlasí ($verifiedSize != $localSize): $resolvedRelativePath"
+                context.getString(
+                    R.string.smb_err_verify_size,
+                    verifiedSize,
+                    localSize,
+                    resolvedRelativePath
+                )
             }
 
             return SmbUploadResult(

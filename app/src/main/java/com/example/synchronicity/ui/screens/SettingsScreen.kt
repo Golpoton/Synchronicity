@@ -1,6 +1,7 @@
 package com.example.synchronicity.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FolderCopy
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
@@ -70,8 +72,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -79,6 +84,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.synchronicity.R
+import com.example.synchronicity.data.model.AppLanguage
 import com.example.synchronicity.data.model.AppSettings
 import com.example.synchronicity.data.model.FolderMapping
 import com.example.synchronicity.data.model.MediaFilter
@@ -95,14 +102,15 @@ import com.example.synchronicity.ui.theme.SuccessGreenLight
 import com.example.synchronicity.ui.theme.SynchronicityTheme
 
 /** Sub-pages reachable from the main Settings hub list. */
-enum class SettingsSection(val title: String) {
-    SERVER("Server (NAS / SMB)"),
-    FOLDERS("Synchronizované složky"),
-    SCHEDULE("Frekvence synchronizace"),
-    WIFI("Domácí Wi-Fi"),
-    AUTO_DELETE("Automatické mazání"),
-    APPEARANCE("Vzhled aplikace"),
-    PERMISSIONS("Oprávnění aplikace")
+enum class SettingsSection(@StringRes val titleRes: Int) {
+    SERVER(R.string.settings_section_server),
+    FOLDERS(R.string.settings_section_folders),
+    SCHEDULE(R.string.settings_section_schedule),
+    WIFI(R.string.settings_section_wifi),
+    AUTO_DELETE(R.string.settings_section_auto_delete),
+    APPEARANCE(R.string.settings_section_appearance),
+    LANGUAGE(R.string.settings_section_language),
+    PERMISSIONS(R.string.settings_section_permissions)
 }
 
 /**
@@ -128,6 +136,7 @@ fun SettingsScreen(
     onUpdateNetworkRestriction: (Boolean, String) -> Unit,
     onUpdateAutoDelete: (Boolean, Int) -> Unit,
     onUpdateThemeMode: (ThemeMode) -> Unit,
+    onUpdateAppLanguage: (AppLanguage) -> Unit,
     onRequestStoragePermission: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onRequestLocationPermission: () -> Unit,
@@ -137,6 +146,7 @@ fun SettingsScreen(
     onRefreshEnvironment: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val settings = uiState.settings
     val env = uiState.environment
     val isDark = when (settings.themeMode) {
@@ -239,14 +249,17 @@ fun SettingsScreen(
             when (activeSection) {
                 SettingsSection.SERVER -> {
                     item {
-                        InfoNoteRow(text = "Připojte se ke svému domácímu serveru (NAS / OpenMediaVault) v místní síti.")
+                        InfoNoteRow(text = stringResource(R.string.settings_server_info))
                     }
                     item {
-                        GroupedSectionCard(title = "Přihlášení k serveru", highlighted = true) {
+                        GroupedSectionCard(
+                            title = stringResource(R.string.settings_server_login_title),
+                            highlighted = true
+                        ) {
                             InnerSettingCard {
                                 FilledTonalActionButton(
                                     icon = Icons.Rounded.Search,
-                                    label = "Najít server v síti automaticky",
+                                    label = stringResource(R.string.settings_server_find_auto),
                                     onClick = { showDiscoveryDialog = true }
                                 )
 
@@ -260,7 +273,7 @@ fun SettingsScreen(
                                             host = it
                                             onClearSmbTest()
                                         },
-                                        label = { Text("Adresa serveru (IP)") },
+                                        label = { Text(stringResource(R.string.settings_server_host_label)) },
                                         placeholder = { Text("192.168.1.50") },
                                         singleLine = true,
                                         modifier = Modifier.weight(2.2f)
@@ -271,7 +284,7 @@ fun SettingsScreen(
                                             portText = it.filter { ch -> ch.isDigit() }
                                             onClearSmbTest()
                                         },
-                                        label = { Text("Port") },
+                                        label = { Text(stringResource(R.string.settings_server_port_label)) },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         singleLine = true,
                                         modifier = Modifier.weight(1f)
@@ -285,7 +298,13 @@ fun SettingsScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("Připojit bez hesla (anonymně)", style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        stringResource(R.string.settings_server_anonymous),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(end = 8.dp)
+                                    )
                                     Switch(
                                         checked = anonymous,
                                         onCheckedChange = {
@@ -302,7 +321,7 @@ fun SettingsScreen(
                                             username = it
                                             onClearSmbTest()
                                         },
-                                        label = { Text("Uživatelské jméno") },
+                                        label = { Text(stringResource(R.string.settings_server_username)) },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
@@ -312,7 +331,7 @@ fun SettingsScreen(
                                             password = it
                                             onClearSmbTest()
                                         },
-                                        label = { Text("Heslo") },
+                                        label = { Text(stringResource(R.string.settings_server_password)) },
                                         singleLine = true,
                                         visualTransformation = if (showPassword) {
                                             VisualTransformation.None
@@ -323,7 +342,7 @@ fun SettingsScreen(
                                             IconButton(onClick = { showPassword = !showPassword }) {
                                                 Icon(
                                                     imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                                    contentDescription = "Zobrazit heslo"
+                                                    contentDescription = stringResource(R.string.settings_server_show_password)
                                                 )
                                             }
                                         },
@@ -345,7 +364,7 @@ fun SettingsScreen(
                                         if (uiState.smbTestState.isTesting) {
                                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                         } else {
-                                            Text("Otestovat")
+                                            Text(stringResource(R.string.settings_server_test))
                                         }
                                     }
                                     Button(
@@ -353,7 +372,7 @@ fun SettingsScreen(
                                         onClick = { onSaveSmbConfig(currentEditedSmbConfig()) },
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Text("Uložit")
+                                        Text(stringResource(R.string.action_save))
                                     }
                                 }
 
@@ -384,32 +403,35 @@ fun SettingsScreen(
 
                 SettingsSection.FOLDERS -> {
                     item {
-                        InfoNoteRow(text = "Vyberte složky v telefonu nebo na SD kartě a určete, kam se uloží na serveru.")
+                        InfoNoteRow(text = stringResource(R.string.settings_folders_info))
                     }
                     if (host.isBlank()) {
                         item {
-                            GroupedSectionCard(title = "Nejprve nastavte server") {
+                            GroupedSectionCard(title = stringResource(R.string.settings_folders_need_server_title)) {
                                 InnerSettingCard {
                                     Text(
-                                        text = "Zadejte nejprve adresu serveru, aby šlo pohodlně procházet jeho disky a složky.",
+                                        text = stringResource(R.string.settings_folders_need_server_desc),
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                     OutlinedButton(
                                         onClick = { onSelectSection(SettingsSection.SERVER) },
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        Text("Otevřít nastavení serveru")
+                                        Text(stringResource(R.string.settings_folders_open_server))
                                     }
                                 }
                             }
                         }
                     }
                     item {
-                        GroupedSectionCard(title = "Složky pro zálohování", highlighted = true) {
+                        GroupedSectionCard(
+                            title = stringResource(R.string.settings_folders_card_title),
+                            highlighted = true
+                        ) {
                             if (settings.folderMappings.isEmpty()) {
                                 InnerSettingCard {
                                     Text(
-                                        text = "Zatím nemáte přidanou žádnou složku. Klepněte na tlačítko níže a vyberte složku z telefonu nebo SD karty.",
+                                        text = stringResource(R.string.settings_folders_empty),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -425,7 +447,7 @@ fun SettingsScreen(
 
                                     InnerSettingCard {
                                         Text(
-                                            text = mapping.displayLocalName,
+                                            text = mapping.displayLocalName(context),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 2,
@@ -457,7 +479,13 @@ fun SettingsScreen(
                                                     onCheckedChange = { onToggleFolderMapping(mapping.id, it) }
                                                 )
                                                 Text(
-                                                    text = if (mapping.enabled) "Aktivní" else "Pozastaveno",
+                                                    text = stringResource(
+                                                        if (mapping.enabled) {
+                                                            R.string.settings_folders_active
+                                                        } else {
+                                                            R.string.settings_folders_paused
+                                                        }
+                                                    ),
                                                     style = MaterialTheme.typography.labelMedium
                                                 )
                                             }
@@ -470,12 +498,12 @@ fun SettingsScreen(
                                                 ) {
                                                     Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                                                     Spacer(modifier = Modifier.width(4.dp))
-                                                    Text("Upravit")
+                                                    Text(stringResource(R.string.action_edit))
                                                 }
                                                 IconButton(onClick = { onRemoveFolderMapping(mapping.id) }) {
                                                     Icon(
                                                         Icons.Rounded.DeleteOutline,
-                                                        contentDescription = "Odebrat",
+                                                        contentDescription = stringResource(R.string.action_remove),
                                                         tint = MaterialTheme.colorScheme.error
                                                     )
                                                 }
@@ -487,7 +515,7 @@ fun SettingsScreen(
 
                             FilledTonalActionButton(
                                 icon = Icons.Rounded.Add,
-                                label = "Přidat složku k zálohování",
+                                label = stringResource(R.string.settings_folders_add),
                                 onClick = {
                                     editingMapping = null
                                     showMappingDialog = true
@@ -499,10 +527,13 @@ fun SettingsScreen(
 
                 SettingsSection.SCHEDULE -> {
                     item {
-                        InfoNoteRow(text = "Synchronizace vždy probíhá pouze přes Wi-Fi, nikdy přes mobilní data.")
+                        InfoNoteRow(text = stringResource(R.string.settings_schedule_info))
                     }
                     item {
-                        GroupedSectionCard(title = "Kdy se má záloha spouštět", highlighted = true) {
+                        GroupedSectionCard(
+                            title = stringResource(R.string.settings_schedule_card_title),
+                            highlighted = true
+                        ) {
                             InnerSettingCard {
                                 Row(
                                     modifier = Modifier
@@ -519,12 +550,12 @@ fun SettingsScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Pravidelně v intervalu",
+                                            text = stringResource(R.string.settings_schedule_periodic_title),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            text = "Automaticky kontroluje nové fotky",
+                                            text = stringResource(R.string.settings_schedule_periodic_desc),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -543,8 +574,8 @@ fun SettingsScreen(
 
                                 if (settings.frequencyMode == SyncFrequencyMode.PERIODIC) {
                                     StepperRow(
-                                        label = "Kontrolovat každých",
-                                        valueText = "${settings.intervalHours} h",
+                                        label = stringResource(R.string.settings_schedule_check_every),
+                                        valueText = stringResource(R.string.settings_unit_hours, settings.intervalHours),
                                         canDecrement = settings.intervalHours > 1,
                                         canIncrement = settings.intervalHours < 48,
                                         onDecrement = {
@@ -581,12 +612,12 @@ fun SettingsScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Po vyfocení nové fotky",
+                                            text = stringResource(R.string.settings_schedule_new_file_title),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            text = "Počká, abyste stihli smazat nepovedené snímky",
+                                            text = stringResource(R.string.settings_schedule_new_file_desc),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -605,8 +636,8 @@ fun SettingsScreen(
 
                                 if (settings.frequencyMode == SyncFrequencyMode.ON_NEW_FILE_DELAYED) {
                                     StepperRow(
-                                        label = "Zpoždění před odesláním",
-                                        valueText = "${settings.immediateDelayMinutes} min",
+                                        label = stringResource(R.string.settings_schedule_delay_before_upload),
+                                        valueText = stringResource(R.string.settings_unit_minutes, settings.immediateDelayMinutes),
                                         canDecrement = settings.immediateDelayMinutes > 1,
                                         canIncrement = settings.immediateDelayMinutes < 60,
                                         onDecrement = {
@@ -632,10 +663,13 @@ fun SettingsScreen(
 
                 SettingsSection.WIFI -> {
                     item {
-                        InfoNoteRow(text = "Pokud zapnete omezení na domácí Wi-Fi, aplikace se na cizí síti nebude zbytečně snažit připojit.")
+                        InfoNoteRow(text = stringResource(R.string.settings_wifi_info))
                     }
                     item {
-                        GroupedSectionCard(title = "Domácí Wi-Fi", highlighted = true) {
+                        GroupedSectionCard(
+                            title = stringResource(R.string.settings_section_wifi),
+                            highlighted = true
+                        ) {
                             InnerSettingCard {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -648,12 +682,12 @@ fun SettingsScreen(
                                             .padding(end = 12.dp)
                                     ) {
                                         Text(
-                                            text = "Zálohovat jen na konkrétní Wi-Fi",
+                                            text = stringResource(R.string.settings_wifi_restrict_title),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            text = "Doporučeno pro domácí server",
+                                            text = stringResource(R.string.settings_wifi_restrict_desc),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -670,7 +704,7 @@ fun SettingsScreen(
                                     OutlinedTextField(
                                         value = ssidInput,
                                         onValueChange = { ssidInput = it },
-                                        label = { Text("Název vaší domácí Wi-Fi") },
+                                        label = { Text(stringResource(R.string.settings_wifi_ssid_label)) },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
@@ -691,9 +725,9 @@ fun SettingsScreen(
                                     ) {
                                         Text(
                                             if (!env.currentWifiSsid.isNullOrBlank()) {
-                                                "Použít aktuální Wi-Fi (${env.currentWifiSsid})"
+                                                stringResource(R.string.settings_wifi_use_current, env.currentWifiSsid)
                                             } else {
-                                                "Načíst aktuální Wi-Fi"
+                                                stringResource(R.string.settings_wifi_detect_current)
                                             }
                                         )
                                     }
@@ -702,7 +736,7 @@ fun SettingsScreen(
                                         onClick = { onUpdateNetworkRestriction(true, ssidInput) },
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        Text("Uložit název Wi-Fi")
+                                        Text(stringResource(R.string.settings_wifi_save_ssid))
                                     }
                                 }
                             }
@@ -711,48 +745,60 @@ fun SettingsScreen(
 
                     if (settings.restrictToWifiSsid) {
                         item {
-                            GroupedSectionCard(title = "Kontrola pro čtení názvu Wi-Fi") {
+                            GroupedSectionCard(title = stringResource(R.string.settings_wifi_diag_title)) {
                                 InnerSettingCard {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
+                                        val currentLabel = env.currentWifiSsid
+                                            ?: stringResource(R.string.settings_wifi_unknown)
                                         Text(
-                                            text = "Aktuální Wi-Fi: ${env.currentWifiSsid ?: "nezjištěno"}",
+                                            text = stringResource(R.string.settings_wifi_current_label, currentLabel),
                                             style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.SemiBold
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier.weight(1f)
                                         )
                                         IconButton(onClick = onRefreshEnvironment) {
-                                            Icon(Icons.Rounded.Refresh, contentDescription = "Obnovit")
+                                            Icon(
+                                                Icons.Rounded.Refresh,
+                                                contentDescription = stringResource(R.string.action_refresh)
+                                            )
                                         }
                                     }
 
                                     DiagnosticItemRow(
                                         ok = env.isLocationServiceEnabled,
-                                        text = if (env.isLocationServiceEnabled) {
-                                            "Poloha (GPS) v telefonu je zapnutá"
-                                        } else {
-                                            "Poloha (GPS) v telefonu je vypnutá – Android bez ní název Wi-Fi skryje"
-                                        },
+                                        text = stringResource(
+                                            if (env.isLocationServiceEnabled) {
+                                                R.string.settings_wifi_gps_on
+                                            } else {
+                                                R.string.settings_wifi_gps_off
+                                            }
+                                        ),
                                         okColor = okColor
                                     )
                                     DiagnosticItemRow(
                                         ok = env.hasFineLocationPermission,
-                                        text = if (env.hasFineLocationPermission) {
-                                            "Oprávnění k poloze je povoleno"
-                                        } else {
-                                            "Chybí oprávnění k poloze pro aplikaci"
-                                        },
+                                        text = stringResource(
+                                            if (env.hasFineLocationPermission) {
+                                                R.string.settings_wifi_loc_ok
+                                            } else {
+                                                R.string.settings_wifi_loc_missing
+                                            }
+                                        ),
                                         okColor = okColor
                                     )
                                     DiagnosticItemRow(
                                         ok = env.hasBackgroundLocationPermission,
-                                        text = if (env.hasBackgroundLocationPermission) {
-                                            "Poloha na pozadí (Povolit vždy) je povolena"
-                                        } else {
-                                            "Chybí oprávnění Poloha na pozadí (nutné pro automatickou zálohu)"
-                                        },
+                                        text = stringResource(
+                                            if (env.hasBackgroundLocationPermission) {
+                                                R.string.settings_wifi_bg_loc_ok
+                                            } else {
+                                                R.string.settings_wifi_bg_loc_missing
+                                            }
+                                        ),
                                         okColor = okColor
                                     )
 
@@ -761,7 +807,7 @@ fun SettingsScreen(
                                             onClick = onOpenLocationSettings,
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
-                                            Text("Zapnout Polohu v nastavení telefonu")
+                                            Text(stringResource(R.string.settings_wifi_enable_gps_btn))
                                         }
                                     }
                                     if (!env.hasFineLocationPermission) {
@@ -769,14 +815,14 @@ fun SettingsScreen(
                                             onClick = onRequestLocationPermission,
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
-                                            Text("Povolit oprávnění k poloze")
+                                            Text(stringResource(R.string.settings_wifi_grant_loc_btn))
                                         }
                                     } else if (!env.hasBackgroundLocationPermission) {
                                         OutlinedButton(
                                             onClick = onRequestBackgroundLocationPermission,
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
-                                            Text("Povolit polohu vždy (na pozadí)")
+                                            Text(stringResource(R.string.settings_wifi_grant_bg_loc_btn))
                                         }
                                     }
                                 }
@@ -787,10 +833,13 @@ fun SettingsScreen(
 
                 SettingsSection.AUTO_DELETE -> {
                     item {
-                        InfoNoteRow(text = "Před smazáním aplikace vždy znovu ověří přímo na serveru, že je tam soubor uložený. Nezálohovanou fotku nikdy nesmaže.")
+                        InfoNoteRow(text = stringResource(R.string.settings_autodelete_info))
                     }
                     item {
-                        GroupedSectionCard(title = "Úspora místa v telefonu", highlighted = true) {
+                        GroupedSectionCard(
+                            title = stringResource(R.string.settings_autodelete_card_title),
+                            highlighted = true
+                        ) {
                             InnerSettingCard {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -803,12 +852,12 @@ fun SettingsScreen(
                                             .padding(end = 12.dp)
                                     ) {
                                         Text(
-                                            text = "Mazat staré zálohované soubory",
+                                            text = stringResource(R.string.settings_autodelete_toggle_title),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Text(
-                                            text = "Bezpečná kontrola před každým smazáním",
+                                            text = stringResource(R.string.settings_autodelete_toggle_desc),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -823,8 +872,12 @@ fun SettingsScreen(
 
                                 if (settings.autoDeleteEnabled) {
                                     StepperRow(
-                                        label = "Smazat z telefonu po",
-                                        valueText = "${settings.autoDeleteAfterDays} dní",
+                                        label = stringResource(R.string.settings_autodelete_after_label),
+                                        valueText = pluralStringResource(
+                                            R.plurals.days_count,
+                                            settings.autoDeleteAfterDays,
+                                            settings.autoDeleteAfterDays
+                                        ),
                                         canDecrement = settings.autoDeleteAfterDays > 1,
                                         canIncrement = settings.autoDeleteAfterDays < 3650,
                                         onDecrement = {
@@ -851,7 +904,9 @@ fun SettingsScreen(
                                             FilterChip(
                                                 selected = settings.autoDeleteAfterDays == days,
                                                 onClick = { onUpdateAutoDelete(true, days) },
-                                                label = { Text("$days dní") }
+                                                label = {
+                                                    Text(pluralStringResource(R.plurals.days_count, days, days))
+                                                }
                                             )
                                         }
                                     }
@@ -863,12 +918,27 @@ fun SettingsScreen(
 
                 SettingsSection.APPEARANCE -> {
                     item {
-                        GroupedSectionCard(title = "Barevný režim aplikace", highlighted = true) {
+                        GroupedSectionCard(
+                            title = stringResource(R.string.settings_appearance_card_title),
+                            highlighted = true
+                        ) {
                             listOf(
-                                Triple(ThemeMode.SYSTEM, "Podle systému", "Automaticky podle nastavení telefonu"),
-                                Triple(ThemeMode.LIGHT, "Světlý vzhled", "Světle šedé pozadí a černý text"),
-                                Triple(ThemeMode.DARK, "Tmavý vzhled", "Tmavě modro-šedé noční téma")
-                            ).forEach { (mode, label, desc) ->
+                                Triple(
+                                    ThemeMode.SYSTEM,
+                                    R.string.settings_theme_system_title,
+                                    R.string.settings_theme_system_desc
+                                ),
+                                Triple(
+                                    ThemeMode.LIGHT,
+                                    R.string.settings_theme_light_title,
+                                    R.string.settings_theme_light_desc
+                                ),
+                                Triple(
+                                    ThemeMode.DARK,
+                                    R.string.settings_theme_dark_title,
+                                    R.string.settings_theme_dark_desc
+                                )
+                            ).forEach { (mode, labelRes, descRes) ->
                                 InnerSettingCard(
                                     onClick = { onUpdateThemeMode(mode) }
                                 ) {
@@ -879,12 +949,12 @@ fun SettingsScreen(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = label,
+                                                text = stringResource(labelRes),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.SemiBold
                                             )
                                             Text(
-                                                text = desc,
+                                                text = stringResource(descRes),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -900,18 +970,86 @@ fun SettingsScreen(
                     }
                 }
 
-                SettingsSection.PERMISSIONS -> {
+                SettingsSection.LANGUAGE -> {
                     item {
-                        InfoNoteRow(
-                            text = "Pro spolehlivou zálohu velkého množství fotek při vypnuté obrazovce doporučujeme povolit neomezenou baterii."
-                        )
+                        InfoNoteRow(text = stringResource(R.string.settings_language_info))
                     }
                     item {
-                        GroupedSectionCard(title = "Oprávnění aplikace", highlighted = true) {
+                        GroupedSectionCard(
+                            title = stringResource(R.string.settings_language_card_title),
+                            highlighted = true
+                        ) {
+                            listOf(
+                                Triple(
+                                    AppLanguage.SYSTEM,
+                                    R.string.settings_lang_system_title,
+                                    R.string.settings_lang_system_desc
+                                ),
+                                Triple(
+                                    AppLanguage.EN,
+                                    R.string.settings_lang_en_title,
+                                    R.string.settings_lang_en_desc
+                                ),
+                                Triple(
+                                    AppLanguage.CS,
+                                    R.string.settings_lang_cs_title,
+                                    R.string.settings_lang_cs_desc
+                                ),
+                                Triple(
+                                    AppLanguage.DE,
+                                    R.string.settings_lang_de_title,
+                                    R.string.settings_lang_de_desc
+                                ),
+                                Triple(
+                                    AppLanguage.ES,
+                                    R.string.settings_lang_es_title,
+                                    R.string.settings_lang_es_desc
+                                )
+                            ).forEach { (language, labelRes, descRes) ->
+                                InnerSettingCard(
+                                    onClick = { onUpdateAppLanguage(language) }
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = stringResource(labelRes),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                            Text(
+                                                text = stringResource(descRes),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        RadioButton(
+                                            selected = env.appLanguage == language,
+                                            onClick = { onUpdateAppLanguage(language) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                SettingsSection.PERMISSIONS -> {
+                    item {
+                        InfoNoteRow(text = stringResource(R.string.settings_perms_info))
+                    }
+                    item {
+                        GroupedSectionCard(
+                            title = stringResource(R.string.settings_section_permissions),
+                            highlighted = true
+                        ) {
                             InnerSettingCard {
                                 PermissionStatusRow(
-                                    title = "Neomezená baterie (nezabíjet při uspání)",
-                                    subtitle = "Zabrání Androidu ukončit dlouhou zálohu na pozadí.",
+                                    title = stringResource(R.string.settings_perms_battery_title),
+                                    subtitle = stringResource(R.string.settings_perms_battery_desc),
                                     granted = env.isIgnoringBatteryOptimizations,
                                     okColor = okColor,
                                     onRequest = onRequestBatteryOptimization
@@ -919,7 +1057,7 @@ fun SettingsScreen(
                             }
                             InnerSettingCard {
                                 PermissionStatusRow(
-                                    title = "Přístup k souborům (telefon i SD karta)",
+                                    title = stringResource(R.string.settings_perms_storage_title),
                                     granted = env.hasStoragePermission,
                                     okColor = okColor,
                                     onRequest = onRequestStoragePermission
@@ -927,7 +1065,7 @@ fun SettingsScreen(
                             }
                             InnerSettingCard {
                                 PermissionStatusRow(
-                                    title = "Oznámení o dokončené záloze",
+                                    title = stringResource(R.string.settings_perms_notif_title),
                                     granted = env.hasNotificationPermission,
                                     okColor = okColor,
                                     onRequest = onRequestNotificationPermission
@@ -935,7 +1073,7 @@ fun SettingsScreen(
                             }
                             InnerSettingCard {
                                 PermissionStatusRow(
-                                    title = "Poloha (pro zjištění názvu Wi-Fi)",
+                                    title = stringResource(R.string.settings_perms_loc_title),
                                     granted = env.hasFineLocationPermission,
                                     okColor = okColor,
                                     onRequest = onRequestLocationPermission
@@ -944,7 +1082,7 @@ fun SettingsScreen(
                             if (env.hasFineLocationPermission) {
                                 InnerSettingCard {
                                     PermissionStatusRow(
-                                        title = "Poloha na pozadí (automatická záloha)",
+                                        title = stringResource(R.string.settings_perms_bg_loc_title),
                                         granted = env.hasBackgroundLocationPermission,
                                         okColor = okColor,
                                         onRequest = onRequestBackgroundLocationPermission
@@ -985,36 +1123,44 @@ private fun SettingsHubList(
             contentPadding = PaddingValues(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            item { SettingsCategoryHeader("ZÁLOHA A SERVER") }
+            item { SettingsCategoryHeader(stringResource(R.string.settings_cat_backup_server)) }
             item {
                 SettingsMenuRow(
                     icon = Icons.Rounded.Dns,
-                    title = "Server (NAS / SMB)",
-                    value = settings.smbConfig.host.ifBlank { "Nenastaveno" },
+                    title = stringResource(R.string.settings_section_server),
+                    value = settings.smbConfig.host.ifBlank {
+                        stringResource(R.string.settings_val_not_configured)
+                    },
                     onClick = { onSelectSection(SettingsSection.SERVER) }
                 )
             }
             item {
                 SettingsMenuRow(
                     icon = Icons.Rounded.FolderCopy,
-                    title = "Synchronizované složky",
+                    title = stringResource(R.string.settings_section_folders),
                     value = when (settings.folderMappings.size) {
-                        0 -> "Žádné"
-                        else -> "$activeFolders aktivních"
+                        0 -> stringResource(R.string.settings_val_none_folders)
+                        else -> pluralStringResource(
+                            R.plurals.settings_val_active_folders,
+                            activeFolders,
+                            activeFolders
+                        )
                     },
                     onClick = { onSelectSection(SettingsSection.FOLDERS) }
                 )
             }
 
             item { Spacer(modifier = Modifier.height(10.dp)) }
-            item { SettingsCategoryHeader("PRAVIDLA SYNCHRONIZACE") }
+            item { SettingsCategoryHeader(stringResource(R.string.settings_cat_sync_rules)) }
             item {
                 SettingsMenuRow(
                     icon = Icons.Rounded.Schedule,
-                    title = "Frekvence synchronizace",
+                    title = stringResource(R.string.settings_section_schedule),
                     value = when (settings.frequencyMode) {
-                        SyncFrequencyMode.PERIODIC -> "Každých ${settings.intervalHours} h"
-                        SyncFrequencyMode.ON_NEW_FILE_DELAYED -> "Po fotce (+${settings.immediateDelayMinutes} min)"
+                        SyncFrequencyMode.PERIODIC ->
+                            stringResource(R.string.settings_val_every_hours, settings.intervalHours)
+                        SyncFrequencyMode.ON_NEW_FILE_DELAYED ->
+                            stringResource(R.string.settings_val_after_photo, settings.immediateDelayMinutes)
                     },
                     onClick = { onSelectSection(SettingsSection.SCHEDULE) }
                 )
@@ -1022,11 +1168,13 @@ private fun SettingsHubList(
             item {
                 SettingsMenuRow(
                     icon = Icons.Rounded.Wifi,
-                    title = "Domácí Wi-Fi",
+                    title = stringResource(R.string.settings_section_wifi),
                     value = if (settings.restrictToWifiSsid) {
-                        settings.allowedWifiSsid.ifBlank { "Nevyplněno" }
+                        settings.allowedWifiSsid.ifBlank {
+                            stringResource(R.string.settings_val_wifi_not_set)
+                        }
                     } else {
-                        "Jakákoliv Wi-Fi"
+                        stringResource(R.string.settings_val_wifi_any)
                     },
                     onClick = { onSelectSection(SettingsSection.WIFI) }
                 )
@@ -1034,35 +1182,63 @@ private fun SettingsHubList(
             item {
                 SettingsMenuRow(
                     icon = Icons.Rounded.AutoDelete,
-                    title = "Automatické mazání",
+                    title = stringResource(R.string.settings_section_auto_delete),
                     value = if (settings.autoDeleteEnabled) {
-                        "Po ${settings.autoDeleteAfterDays} dnech"
+                        pluralStringResource(
+                            R.plurals.settings_val_after_days,
+                            settings.autoDeleteAfterDays,
+                            settings.autoDeleteAfterDays
+                        )
                     } else {
-                        "Vypnuto"
+                        stringResource(R.string.settings_val_disabled)
                     },
                     onClick = { onSelectSection(SettingsSection.AUTO_DELETE) }
                 )
             }
 
             item { Spacer(modifier = Modifier.height(10.dp)) }
-            item { SettingsCategoryHeader("APLIKACE") }
+            item { SettingsCategoryHeader(stringResource(R.string.settings_cat_app)) }
             item {
                 SettingsMenuRow(
                     icon = Icons.Rounded.Palette,
-                    title = "Vzhled aplikace",
-                    value = when (settings.themeMode) {
-                        ThemeMode.SYSTEM -> "Systém"
-                        ThemeMode.LIGHT -> "Světlý"
-                        ThemeMode.DARK -> "Tmavý"
-                    },
+                    title = stringResource(R.string.settings_section_appearance),
+                    value = stringResource(
+                        when (settings.themeMode) {
+                            ThemeMode.SYSTEM -> R.string.settings_val_theme_system
+                            ThemeMode.LIGHT -> R.string.settings_val_theme_light
+                            ThemeMode.DARK -> R.string.settings_val_theme_dark
+                        }
+                    ),
                     onClick = { onSelectSection(SettingsSection.APPEARANCE) }
                 )
             }
             item {
                 SettingsMenuRow(
+                    icon = Icons.Rounded.Language,
+                    title = stringResource(R.string.settings_section_language),
+                    value = stringResource(
+                        when (env.appLanguage) {
+                            AppLanguage.SYSTEM -> R.string.settings_val_lang_system
+                            AppLanguage.EN -> R.string.settings_val_lang_en
+                            AppLanguage.CS -> R.string.settings_val_lang_cs
+                            AppLanguage.DE -> R.string.settings_val_lang_de
+                            AppLanguage.ES -> R.string.settings_val_lang_es
+                        }
+                    ),
+                    onClick = { onSelectSection(SettingsSection.LANGUAGE) }
+                )
+            }
+            item {
+                SettingsMenuRow(
                     icon = Icons.Rounded.Security,
-                    title = "Oprávnění aplikace",
-                    value = if (allPermsOk) "Vše povoleno" else "Vyžaduje pozornost",
+                    title = stringResource(R.string.settings_section_permissions),
+                    value = stringResource(
+                        if (allPermsOk) {
+                            R.string.settings_val_perms_all_granted
+                        } else {
+                            R.string.settings_val_perms_attention
+                        }
+                    ),
                     valueColor = if (allPermsOk) okColor else MaterialTheme.colorScheme.error,
                     onClick = { onSelectSection(SettingsSection.PERMISSIONS) }
                 )
@@ -1201,13 +1377,13 @@ private fun SettingsDoneFooter(
                 .height(52.dp)
         ) {
             Text(
-                text = "Hotovo",
+                text = stringResource(R.string.action_done),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
         }
         Text(
-            text = "Změny se ukládají samy",
+            text = stringResource(R.string.settings_autosave_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -1350,7 +1526,7 @@ private fun StepperRow(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Remove,
-                        contentDescription = "Snížit",
+                        contentDescription = stringResource(R.string.action_decrease),
                         modifier = Modifier.size(18.dp),
                         tint = if (canDecrement) {
                             MaterialTheme.colorScheme.onSurface
@@ -1377,7 +1553,7 @@ private fun StepperRow(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Add,
-                        contentDescription = "Zvýšit",
+                        contentDescription = stringResource(R.string.action_increase),
                         modifier = Modifier.size(18.dp),
                         tint = if (canIncrement) {
                             MaterialTheme.colorScheme.onSurface
@@ -1471,28 +1647,34 @@ private fun PermissionStatusRow(
 
         if (granted) {
             Text(
-                text = "Povoleno",
+                text = stringResource(R.string.settings_perm_granted),
                 style = MaterialTheme.typography.labelMedium,
                 color = okColor
             )
         } else {
             TextButton(onClick = onRequest) {
-                Text("Povolit")
+                Text(stringResource(R.string.settings_perm_allow))
             }
         }
     }
 }
 
-private fun MediaFilter.label(): String = when (this) {
-    MediaFilter.PHOTOS_AND_VIDEOS -> "Fotky a videa"
-    MediaFilter.ALL_FILES -> "Všechny soubory"
-}
+@Composable
+private fun MediaFilter.label(): String = stringResource(
+    when (this) {
+        MediaFilter.PHOTOS_AND_VIDEOS -> R.string.media_filter_photos_videos
+        MediaFilter.ALL_FILES -> R.string.media_filter_all_files
+    }
+)
 
-private fun SortMode.label(): String = when (this) {
-    SortMode.BY_YEAR -> "Podle roku"
-    SortMode.BY_YEAR_KEEP_SUBFOLDERS -> "Rok + podsložky"
-    SortMode.KEEP_STRUCTURE -> "Původní struktura"
-}
+@Composable
+private fun SortMode.label(): String = stringResource(
+    when (this) {
+        SortMode.BY_YEAR -> R.string.sort_mode_by_year
+        SortMode.BY_YEAR_KEEP_SUBFOLDERS -> R.string.sort_mode_by_year_subfolders
+        SortMode.KEEP_STRUCTURE -> R.string.sort_mode_keep_structure
+    }
+)
 
 @Preview(showBackground = true)
 @Composable
@@ -1512,6 +1694,12 @@ private fun SettingsScheduleLightPreview() {
     SettingsPreviewHost(themeMode = ThemeMode.LIGHT, section = SettingsSection.SCHEDULE)
 }
 
+@Preview(showBackground = true)
+@Composable
+private fun SettingsLanguageLightPreview() {
+    SettingsPreviewHost(themeMode = ThemeMode.LIGHT, section = SettingsSection.LANGUAGE)
+}
+
 @Composable
 private fun SettingsPreviewHost(themeMode: ThemeMode, section: SettingsSection?) {
     SynchronicityTheme(themeMode = themeMode) {
@@ -1519,16 +1707,16 @@ private fun SettingsPreviewHost(themeMode: ThemeMode, section: SettingsSection?)
             SettingsScreen(
                 uiState = MainUiState(
                     settings = AppSettings(
-                        smbConfig = SmbConfig(host = "192.168.0.45", port = 445, shareName = "Server_HQ"),
+                        smbConfig = SmbConfig(host = "192.168.1.50", port = 445, shareName = "NAS_Share"),
                         folderMappings = listOf(
                             FolderMapping(
                                 localPath = "/storage/emulated/0/DCIM/Camera",
-                                remoteShareName = "Server_HQ",
-                                remoteRelativePath = "Fotky_mobil"
+                                remoteShareName = "NAS_Share",
+                                remoteRelativePath = "Photos/Phone"
                             )
                         ),
                         restrictToWifiSsid = true,
-                        allowedWifiSsid = "TP-Link_F3AB",
+                        allowedWifiSsid = "Home-WiFi",
                         themeMode = themeMode
                     ),
                     environment = EnvironmentStatus(
@@ -1538,7 +1726,7 @@ private fun SettingsPreviewHost(themeMode: ThemeMode, section: SettingsSection?)
                         hasBackgroundLocationPermission = true,
                         isLocationServiceEnabled = true,
                         isOnWifi = true,
-                        currentWifiSsid = "TP-Link_F3AB"
+                        currentWifiSsid = "Home-WiFi"
                     )
                 ),
                 activeSection = section,
@@ -1557,6 +1745,7 @@ private fun SettingsPreviewHost(themeMode: ThemeMode, section: SettingsSection?)
                 onUpdateNetworkRestriction = { _, _ -> },
                 onUpdateAutoDelete = { _, _ -> },
                 onUpdateThemeMode = {},
+                onUpdateAppLanguage = {},
                 onRequestStoragePermission = {},
                 onRequestNotificationPermission = {},
                 onRequestLocationPermission = {},
